@@ -24,6 +24,27 @@ npm run test
 npm run build
 ```
 
+Run the local backend (`http://127.0.0.1:3001`) and frontend (`http://localhost:5173`, proxying `/api` to `:3001`) in two terminals:
+
+```bash
+npm run dev
+npm run dev:frontend
+```
+
+## Architecture Overview
+
+- Pure, AWS-free risk engine (`backend/src/core/`) computes transfer slack, stale-telemetry uncertainty bands, and next feasible service recommendations.
+- Explicit `FeedProvider` seam defaults to `SimulatedFeedProvider` (`DEMO_SIMULATED`); a skeleton `LiveFeedProvider` adapter exists off-by-default behind `FEED_BACKEND=live` + an injected fetcher.
+- Transition-only alert engine with `stateEpoch` optimistic concurrency (save-before-alert) and idempotency keys (`trip:{id}:epoch:{epoch}:{prev}->{curr}`).
+- Plug-and-play adapters: in-memory repositories/notifier locally, DynamoDB + SNS + EventBridge in AWS SAM (`template.yaml`).
+
 ## Status
 
-Milestone 1 complete (workspace configuration, shared contracts, and technical documentation).
+Working hackathon build complete with hardened backend workflows:
+- Risk engine, next-service lookup, and five preset demo scenarios
+- Simulated rail feed with persisted `simulation` state for cold-start rehydration
+- Alert idempotency, save-before-alert concurrency ordering, and `409 CONCURRENT_MODIFICATION` handling
+- AWS SAM deployment (`DynamoDB`, `SNS`, `EventBridge`, API Gateway HTTP API with throttling and optional `/monitor/run` kill switch)
+- React + Vite + TypeScript frontend
+
+See [docs/architecture.md](docs/architecture.md), [docs/api-contract.md](docs/api-contract.md), and [docs/aws-deployment.md](docs/aws-deployment.md) for details and known limitations.

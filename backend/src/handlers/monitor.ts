@@ -33,14 +33,9 @@ export class MonitorHandler {
     let transitionsDetected = 0;
     let alertsRecorded = 0;
     let duplicatesSuppressed = 0;
-    let latestDataSource: DataSourceMetadata = {
-      mode: "DEMO_SIMULATED",
-      label: "Simulated Rail Telemetry (Demo Fixture)",
-      lastUpdateAt: nowIso,
-      fetchedAt: nowIso,
-      dataAgeMin: 0,
-      isStale: false
-    };
+    let aggregatedDataSource: DataSourceMetadata | null = null;
+    let oldestLastUpdateMs = Number.POSITIVE_INFINITY;
+    let anyStale = false;
 
     for (const trip of activeTrips) {
       const leg2DepartureMs = parseTimezoneAwareTimestamp(
@@ -71,9 +66,28 @@ export class MonitorHandler {
         continue;
       }
 
-      const outcome = await this.deps.tripService.evaluateExistingTrip(trip, nowIso);
+      let outcome;
+      try {
+        outcome = await this.deps.tripService.evaluateExistingTrip(trip, nowIso);
+      } catch (error) {
+        if (error instanceof TripConcurrencyError) {
+          continue;
+        }
+        throw error;
+      }
       evaluatedCount += 1;
-      latestDataSource = outcome.dataSource;
+
+      const lastUpdateMs = parseTimezoneAwareTimestamp(
+        outcome.dataSource.lastUpdateAt,
+        "dataSource.lastUpdateAt"
+      );
+      if (outcome.dataSource.isStale) {
+        anyStale = true;
+      }
+      if (aggregatedDataSource === null || lastUpdateMs < oldestLastUpdateMs) {
+        oldestLastUpdateMs = lastUpdateMs;
+        aggregatedDataSource = outcome.dataSource;
+      }
 
       if (outcome.transitionDetected) {
         transitionsDetected += 1;
@@ -85,6 +99,22 @@ export class MonitorHandler {
         duplicatesSuppressed += 1;
       }
     }
+
+    const finalDataSource: DataSourceMetadata =
+      aggregatedDataSource !== null
+        ? {
+            ...aggregatedDataSource,
+            mode: "DEMO_SIMULATED",
+            isStale: anyStale
+          }
+        : {
+            mode: "DEMO_SIMULATED",
+            label: "Simulated Rail Telemetry (Demo Fixture)",
+            lastUpdateAt: nowIso,
+            fetchedAt: nowIso,
+            dataAgeMin: 0,
+            isStale: false
+          };
 
     if (archivedExpiredCount > 0) {
       console.info(
@@ -103,7 +133,7 @@ export class MonitorHandler {
       alertsRecorded,
       duplicatesSuppressed,
       evaluatedAt: nowIso,
-      dataSource: latestDataSource
+      dataSource: finalDataSource
     };
   }
 }

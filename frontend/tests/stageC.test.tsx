@@ -254,11 +254,15 @@ describe("Milestone 5 Stage C: journey creation, validation, fallback & alerts",
     expect(customPayload.alertEmail).toBe("ops@fogmode.in");
     expect(customPayload.scenarioId).toBeUndefined();
 
-    // Selecting scenario preset keeps scenarioId and exact preset timestamps
+    // Selecting scenario preset keeps scenarioId and rebases timestamps relative to nowMs
+    const presetNowMs = Date.parse("2026-12-18T10:00:00.000Z");
     const presetValues = scenarioToFormValues(SAMPLE_SCENARIOS[0]!);
-    const unmodifiedPayload = buildCreateTripPayload(presetValues, SAMPLE_SCENARIOS);
+    const unmodifiedPayload = buildCreateTripPayload(presetValues, SAMPLE_SCENARIOS, presetNowMs);
     expect(unmodifiedPayload.scenarioId).toBe("clear-morning");
-    expect(unmodifiedPayload.now).toBe("2026-12-17T08:15:00Z");
+    expect(unmodifiedPayload.now).toBe("2026-12-18T10:00:00.000Z");
+    expect(unmodifiedPayload.lastUpdateAt).toBe("2026-12-18T09:59:00.000Z");
+    expect(unmodifiedPayload.journey.leg1.scheduledTime).toBe("2026-12-18T10:15:00.000Z");
+    expect(unmodifiedPayload.journey.leg2.scheduledTime).toBe("2026-12-18T10:35:00.000Z");
 
     // Editing a preset field (delay 2 -> 9) drops scenarioId so backend evaluates edited delay
     const editedPresetPayload = buildCreateTripPayload(

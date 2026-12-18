@@ -141,8 +141,16 @@ export interface AlertEventRecord {
   readonly summary: string;
   readonly notificationStatus: NotificationStatus;
   readonly notificationDetail: string;
-  readonly dataSourceMode: "DEMO_SIMULATED";
+  readonly dataSourceMode: DataMode;
+  readonly dispatched?: boolean;
   readonly createdAt: string;
+}
+
+export interface TripSimulationState {
+  readonly delayMin: number;
+  readonly lastUpdateAt: string;
+  readonly leg2DelayMin?: number;
+  readonly recordedAt?: string;
 }
 
 export interface TripRecord {
@@ -153,6 +161,7 @@ export interface TripRecord {
   readonly currentDelayMin: number;
   readonly active: boolean;
   readonly stateEpoch: number;
+  readonly simulation?: TripSimulationState;
   readonly assessment: EvaluateJourneyResponse;
   readonly createdAt: string;
   readonly updatedAt: string;

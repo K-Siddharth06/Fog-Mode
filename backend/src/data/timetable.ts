@@ -4,6 +4,51 @@ export const DEMO_TIMETABLE_LABEL =
   "DEMO_SIMULATED — Fictional Winter Rail Timetable Fixture";
 
 /**
+ * Reference `leg2.scheduledTime` anchors for demo journeys whose connecting
+ * service ID does not appear verbatim in `DEMO_TIMETABLE` (e.g. Indian corridor
+ * demo FM-165 -> FM-268 generated relative to wall-clock time).
+ */
+export const DEMO_LEG2_TIMETABLE_ANCHORS: Readonly<Record<string, string>> = {
+  "FM-268": "2026-12-17T06:51:00+05:30"
+};
+
+/**
+ * Pure helper that shifts all timetable departure/arrival timestamps by a
+ * fixed millisecond offset without mutating the source array.
+ */
+export function shiftTimetableByOffset(
+  timetable: readonly TimetableService[],
+  offsetMs: number
+): readonly TimetableService[] {
+  if (offsetMs === 0) {
+    return timetable;
+  }
+  return timetable.map((service) => ({
+    ...service,
+    scheduledDeparture: new Date(Date.parse(service.scheduledDeparture) + offsetMs).toISOString(),
+    scheduledArrival: new Date(Date.parse(service.scheduledArrival) + offsetMs).toISOString()
+  }));
+}
+
+/**
+ * Pure helper that shifts all timetable departure/arrival timestamps by a
+ * constant offset (`targetNowIso - referenceNowIso`) so demo fixtures can be
+ * aligned to the current clock without mutating `DEMO_TIMETABLE`.
+ */
+export function rebaseTimetableToNow(
+  timetable: readonly TimetableService[],
+  referenceNowIso: string,
+  targetNowIso: string
+): readonly TimetableService[] {
+  const refMs = Date.parse(referenceNowIso);
+  const targetMs = Date.parse(targetNowIso);
+  if (!Number.isFinite(refMs) || !Number.isFinite(targetMs)) {
+    throw new Error("rebaseTimetableToNow requires valid ISO timestamps.");
+  }
+  return shiftTimetableByOffset(timetable, targetMs - refMs);
+}
+
+/**
  * Fictional timetable fixture for Milestone 2/3 deterministic connection lookup.
  * Every service is explicitly tagged `dataMode: "DEMO_SIMULATED"`.
  */

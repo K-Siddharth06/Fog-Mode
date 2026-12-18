@@ -28,8 +28,10 @@ flowchart LR
    - Pure TypeScript functions with zero imports from `@aws-sdk/*` or `aws-lambda` and no `Date.now()` calls.
    - Deterministic evaluation of transfer margin, delay uncertainty from stale feeds, and next feasible service selection.
 
-3. **Explicit Simulated Telemetry (`backend/src/providers/`):**
+3. **Explicit Simulated Telemetry & Live Adapter Seam (`backend/src/providers/`):**
    - `SimulatedFeedProvider` supports deterministic per-trip delay/freshness overrides and tags every response `mode: "DEMO_SIMULATED"`.
+   - `LiveFeedProvider` (`backend/src/providers/liveFeedProvider.ts`) is an off-by-default skeleton demonstrating how a real telemetry source (such as a GTFS-Realtime `TripUpdates` feed or an Indian Railways live status API) plugs into the `FeedProvider` interface via an injected `fetchDelay(serviceId)` function. It tags responses `mode: "LIVE"` and reuses `STALE_DATA_THRESHOLD_MINUTES` to compute `dataAgeMin` and `isStale`.
+   - `createRuntimeContainer` activates `LiveFeedProvider` only when `FEED_BACKEND=live` **and** a `liveFeedFetchDelay` function is supplied; otherwise it fails closed. The shipped demo uses `DEMO_SIMULATED` exclusively.
 
 4. **Repository & Notification Abstractions (`backend/src/repositories/`, `backend/src/providers/`):**
    - `TripRepository`, `AlertRepository`, and `NotificationAdapter` decouple business services from storage and delivery mechanisms.
@@ -55,3 +57,10 @@ Alert emission is driven strictly by **state transitions** and **idempotency key
   - When `TripRepository` persists the transition, `stateEpoch` increments, preventing repeated monitor ticks from re-triggering while allowing genuine future transitions (e.g., recovery followed by a later escalation) to notify once each.
 - **Honest Local Notification Status:**
   - `LocalNotificationAdapter` records alert events with `notificationStatus: "RECORDED_LOCAL"` and explicitly notes that email delivery is not performed locally.
+
+## Known Limitations
+
+- **No authentication or authorization:** API Gateway routes are public for hackathon demonstration; throttling, cooldown caching, and `ENABLE_PUBLIC_MONITOR_RUN=false` reduce abuse and cost but are not authentication.
+- **Simulated telemetry only:** All shipped feeds and timetables are `DEMO_SIMULATED` fixtures. `LiveFeedProvider` is a skeleton seam and is not wired to any live provider.
+- **In-memory simulation cache with persisted rehydration:** `SimulatedFeedProvider` keeps overrides in an in-process `Map`, now backed by the optional `TripRecord.simulation` field so cold Lambda containers rehydrate overrides from DynamoDB (with `preferPersistedState` kept as a fallback for legacy records).
+- **Demo-only timetable fixture:** `DEMO_TIMETABLE` is pinned to `2026-12-17`. `TripService` automatically aligns the timetable by the same offset as rebased presets (`scenarioId`), the relative Indian corridor demo (`FM-268`), or matching `leg2.serviceId` fixtures so backup services (such as `FM-214` and `FM-272`) remain resolvable for today's dates; custom journeys with unknown service IDs still fall back to the unshifted demo timetable.

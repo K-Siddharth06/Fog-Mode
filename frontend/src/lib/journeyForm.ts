@@ -318,6 +318,45 @@ function isUnmodifiedPresetDelay(
   return preset !== undefined && preset.journey.leg1.estimatedDelayMin === delayNum;
 }
 
+function shiftIsoTimestamp(iso: string, offsetMs: number): string {
+  const parsedMs = parseTimezoneIsoMs(iso);
+  if (parsedMs === null) {
+    return iso;
+  }
+  return new Date(parsedMs + offsetMs).toISOString();
+}
+
+/**
+ * Shifts all timestamps in a preset by a constant offset so `scenario.now`
+ * matches `nowIso`, preserving every relative gap (arrival, departure,
+ * lastUpdateAt). Does not mutate the input preset.
+ */
+export function rebaseScenarioToNow(scenario: ScenarioPreset, nowIso: string): ScenarioPreset {
+  const scenarioNowMs = parseTimezoneIsoMs(scenario.now);
+  const targetNowMs = parseTimezoneIsoMs(nowIso);
+  if (scenarioNowMs === null || targetNowMs === null) {
+    return scenario;
+  }
+  const offsetMs = targetNowMs - scenarioNowMs;
+
+  return {
+    ...scenario,
+    now: new Date(targetNowMs).toISOString(),
+    lastUpdateAt: shiftIsoTimestamp(scenario.lastUpdateAt, offsetMs),
+    journey: {
+      ...scenario.journey,
+      leg1: {
+        ...scenario.journey.leg1,
+        scheduledTime: shiftIsoTimestamp(scenario.journey.leg1.scheduledTime, offsetMs)
+      },
+      leg2: {
+        ...scenario.journey.leg2,
+        scheduledTime: shiftIsoTimestamp(scenario.journey.leg2.scheduledTime, offsetMs)
+      }
+    }
+  };
+}
+
 export function buildCreateTripPayload(
   values: JourneyFormValues,
   scenarios: readonly ScenarioPreset[],
@@ -331,6 +370,9 @@ export function buildCreateTripPayload(
 
   const matchedPreset = values.selectedPresetId
     ? scenarios.find((s) => s.id === values.selectedPresetId)
+    : undefined;
+  const rebasedPreset = matchedPreset
+    ? rebaseScenarioToNow(matchedPreset, new Date(nowMs).toISOString())
     : undefined;
 
   const arrival1Ms = parseTimezoneIsoMs(values.leg1ScheduledTime);
@@ -346,6 +388,12 @@ export function buildCreateTripPayload(
       ? new Date(arrival1Ms - 29 * MS_PER_MINUTE).toISOString()
       : "2026-12-17T06:01:00+05:30";
 
+  const useRebasedPresetTimes =
+    rebasedPreset !== undefined &&
+    matchedPreset !== undefined &&
+    values.leg1ScheduledTime.trim() === matchedPreset.journey.leg1.scheduledTime &&
+    values.leg2ScheduledTime.trim() === matchedPreset.journey.leg2.scheduledTime;
+
   const journey: JourneyInput = {
     userBufferMin: bufferNum,
     leg1: {
@@ -353,7 +401,9 @@ export function buildCreateTripPayload(
       lineName: values.leg1LineName.trim(),
       origin: values.leg1Origin.trim(),
       destination: values.leg1Destination.trim(),
-      scheduledTime: values.leg1ScheduledTime.trim(),
+      scheduledTime: useRebasedPresetTimes
+        ? rebasedPreset.journey.leg1.scheduledTime
+        : values.leg1ScheduledTime.trim(),
       estimatedDelayMin: delayNum,
       ...(values.platformRelation !== "unknown" && p1 ? { platform: p1 } : {})
     },
@@ -362,7 +412,9 @@ export function buildCreateTripPayload(
       lineName: values.leg2LineName.trim(),
       origin: values.leg2Origin.trim(),
       destination: values.leg2Destination.trim(),
-      scheduledTime: values.leg2ScheduledTime.trim(),
+      scheduledTime: useRebasedPresetTimes
+        ? rebasedPreset.journey.leg2.scheduledTime
+        : values.leg2ScheduledTime.trim(),
       estimatedDelayMin: 0,
       ...(values.platformRelation !== "unknown" && p2 ? { platform: p2 } : {})
     }
@@ -370,16 +422,16 @@ export function buildCreateTripPayload(
 
   return {
     journey,
-    ...(isUnmodifiedPresetDelay(matchedPreset, delayNum) && matchedPreset
+    ...(isUnmodifiedPresetDelay(matchedPreset, delayNum) && rebasedPreset
       ? {
-          scenarioId: matchedPreset.id,
-          now: matchedPreset.now,
-          lastUpdateAt: matchedPreset.lastUpdateAt
+          scenarioId: rebasedPreset.id,
+          now: rebasedPreset.now,
+          lastUpdateAt: rebasedPreset.lastUpdateAt
         }
-      : matchedPreset
+      : rebasedPreset
         ? {
-            now: matchedPreset.now,
-            lastUpdateAt: matchedPreset.lastUpdateAt
+            now: rebasedPreset.now,
+            lastUpdateAt: rebasedPreset.lastUpdateAt
           }
         : {
             now: fallbackNowIso,
