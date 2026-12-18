@@ -10,6 +10,7 @@ import type { DataMode } from "@fog-mode/shared";
 import { getPrefersReducedMotion } from "../lib/motion";
 import { Button } from "./Button";
 import { FogModeLogo } from "./FogModeLogo";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { WinterCursor } from "./WinterCursor";
 
 export interface NavItem {
@@ -191,6 +192,7 @@ export function AppShell({
             </div>
 
             <div className="fm-masthead-actions">
+              <LanguageSwitcher />
               <span className="fm-mode-tag tabular-nums">{dataMode}</span>
               <Button
                 variant="primary"
