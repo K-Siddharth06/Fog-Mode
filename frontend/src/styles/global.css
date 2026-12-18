@@ -1575,3 +1575,83 @@ h3.fm-section-title {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Phase 5: Multi-Language (Indic Script) Fallbacks & Overflow Guards
+   Strictly scoped via :lang() so English typography and layout stay untouched.
+   ========================================================================== */
+
+.fm-lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+:lang(hi),
+:lang(mr) {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(kn) {
+  font-family: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(ta) {
+  font-family: "Noto Sans Tamil", "Nirmala UI", "Latha", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(te) {
+  font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(ml) {
+  font-family: "Noto Sans Malayalam", "Nirmala UI", "Kartika", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(bn) {
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Vrinda", "Inter", "Segoe UI", sans-serif;
+}
+
+:lang(gu) {
+  font-family: "Noto Sans Gujarati", "Nirmala UI", "Shruti", "Inter", "Segoe UI", sans-serif;
+}
+
+/* Taller ascenders/descenders and vowel marks in Indic scripts prevent clipping */
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-hero-display {
+  line-height: 1.24;
+}
+
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-verdict-figure,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-next-figure,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-editorial-title,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-section-title {
+  line-height: 1.32;
+}
+
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-btn,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-badge,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-subnav-tab,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-nav-link,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-sky-pill,
+:is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-status-indicator {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+@media (max-width: 26rem) {
+  :is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-btn,
+  :is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-subnav-tab,
+  :is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-preset-chip,
+  :is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-badge {
+    white-space: normal;
+    text-align: start;
+    max-width: 100%;
+  }
+
+  :is(:lang(hi), :lang(kn), :lang(ta), :lang(te), :lang(ml), :lang(mr), :lang(bn), :lang(gu)) .fm-masthead-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--fm-space-2);
+  }
+}

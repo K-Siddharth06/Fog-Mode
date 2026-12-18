@@ -1,5 +1,13 @@
 import { useSyncExternalStore } from "react";
+import bn from "./locales/bn.json";
 import en from "./locales/en.json";
+import gu from "./locales/gu.json";
+import hi from "./locales/hi.json";
+import kn from "./locales/kn.json";
+import ml from "./locales/ml.json";
+import mr from "./locales/mr.json";
+import ta from "./locales/ta.json";
+import te from "./locales/te.json";
 import { SUPPORTED_LOCALES, type LocaleCode, type TranslationParams } from "./types";
 
 export { formatIstDateTime, formatIstTime, formatNumber, RAILWAY_TIME_ZONE, resolveIntlLocale, USE_LATIN_DIGITS } from "./format";
@@ -33,7 +41,15 @@ export type TranslationKey = RawTranslationKey | PluralBase<RawTranslationKey>;
 const DEFAULT_LOCALE: LocaleCode = "en";
 
 const LOCALE_BUNDLES: Partial<Record<LocaleCode, NestedDictionary>> = {
-  en: en as NestedDictionary
+  en: en as NestedDictionary,
+  hi: hi as NestedDictionary,
+  kn: kn as NestedDictionary,
+  ta: ta as NestedDictionary,
+  te: te as NestedDictionary,
+  ml: ml as NestedDictionary,
+  mr: mr as NestedDictionary,
+  bn: bn as NestedDictionary,
+  gu: gu as NestedDictionary
 };
 
 export function registerLocaleBundle(code: LocaleCode, bundle: NestedDictionary): void {
