@@ -12,9 +12,6 @@ export function localizeDataSourceLabel(
   dataSource: Pick<DataSourceMetadata, "mode" | "label">,
   locale: LocaleCode
 ): string {
-  if (locale === "en") {
-    return dataSource.label;
-  }
   return dataSource.mode === "LIVE"
     ? translate(locale, "dataMode.LIVE")
     : translate(locale, "dataMode.DEMO_SIMULATED");
@@ -24,9 +21,6 @@ export function localizeEvaluationSummary(
   evaluation: EvaluateJourneyResponse,
   locale: LocaleCode
 ): string {
-  if (locale === "en") {
-    return evaluation.summary;
-  }
   const { state, margins, dataSource } = evaluation;
   if (state === "SAFE") {
     return translate(locale, "risk.summary.SAFE", { worstCase: margins.worstCaseSlackMin });
@@ -45,9 +39,6 @@ export function localizeRiskReason(
   delayMin: number,
   locale: LocaleCode
 ): { readonly title: string; readonly detail: string } {
-  if (locale === "en") {
-    return { title: reason.title, detail: reason.detail };
-  }
   const { margins, dataSource, state } = evaluation;
   const relation = translate(locale, `risk.platformRelation.${margins.platformRelation}` as const);
   switch (reason.code) {
@@ -117,9 +108,6 @@ export function localizeNextServiceReason(
   uncertaintyMin: number,
   locale: LocaleCode
 ): string {
-  if (locale === "en") {
-    return recommendation.reason;
-  }
   return recommendation.isTentativeDueToStaleData
     ? translate(locale, "fallback.reasonTentative", {
         slack: recommendation.slackMin,
@@ -135,9 +123,6 @@ export function localizeScenario(
   scenario: ScenarioPreset,
   locale: LocaleCode
 ): { readonly title: string; readonly description: string } {
-  if (locale === "en") {
-    return { title: scenario.title, description: scenario.description };
-  }
   const titleKey = `scenarios.${scenario.id}.title`;
   const descKey = `scenarios.${scenario.id}.description`;
   const title = translate(locale, titleKey);
@@ -149,13 +134,14 @@ export function localizeScenario(
 }
 
 export function localizeAlertSummary(alert: AlertEventRecord, locale: LocaleCode): string {
-  if (locale === "en") {
-    return alert.summary;
-  }
   const prevLabel = translate(locale, `risk.state.${alert.previousState}` as const);
   const currLabel = translate(locale, `risk.state.${alert.currentState}` as const);
   const transitionLabel = translate(locale, `alerts.transition.${alert.transitionType}` as const);
-  return `[${alert.dataSourceMode}] ${prevLabel} → ${currLabel} (${transitionLabel})`;
+  const modeLabel =
+    alert.dataSourceMode === "LIVE"
+      ? translate(locale, "dataMode.LIVE")
+      : translate(locale, "risk.state.NEUTRAL");
+  return `${modeLabel} · ${prevLabel} → ${currLabel} (${transitionLabel})`;
 }
 
 export function localizeApiErrorMessage(
@@ -163,9 +149,6 @@ export function localizeApiErrorMessage(
   fallbackMessage: string,
   locale: LocaleCode
 ): string {
-  if (locale === "en") {
-    return fallbackMessage;
-  }
   const mapped = translate(locale, `errors.${code}`);
   return mapped || fallbackMessage;
 }

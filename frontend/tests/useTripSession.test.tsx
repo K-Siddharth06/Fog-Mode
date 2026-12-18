@@ -251,9 +251,9 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(html).toContain("No active tracked trips on backend");
+    expect(html).toContain("No active trips yet");
     expect(html).toContain("Bengaluru City");
-    expect(html).toContain("STATIC ILLUSTRATIVE PREVIEW");
+    expect(html).toContain("Sample trip preview");
   });
 
   it("restores saved active trip ID, evaluation, and chronological alert history across simulated reload", async () => {
@@ -333,8 +333,8 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(html).toContain("Saved trip session cleared (404 TRIP_NOT_FOUND)");
-    expect(html).toContain("Start New Tracked Trip");
+    expect(html).toContain("Saved trip not found");
+    expect(html).toContain("Start new trip");
   });
 
   it("preserves last known trip and alert state in read-only mode when backend returns 503", async () => {
@@ -382,8 +382,8 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(html).toContain("Backend unreachable · Read-only mode (503)");
-    expect(html).toContain("OFFLINE · READ-ONLY (503)");
+    expect(html).toContain("Cannot reach service · Read-only");
+    expect(html).toContain("Offline · Read-only");
   });
 
   it("runs monitor sweep and refreshes active trip, assessment, and alert history", async () => {
@@ -475,7 +475,7 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(timeoutHtml).toContain("Backend request timed out (504)");
+    expect(timeoutHtml).toContain("Request took too long");
     expect(timeoutHtml).toContain("Retry Request");
 
     await store.retryLastAction();
@@ -503,10 +503,10 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       />
     );
 
-    expect(html).toContain("Restoring active trip session from local backend...");
+    expect(html).toContain("Restoring your saved trip…");
     expect(html).toContain('aria-busy="true"');
     // Alerts tab stays active when rendered with preserved session state
-    expect(html).toContain("Run Monitor Sweep");
+    expect(html).toContain("Check all trips now");
   });
 
   it("uses current-relative timestamps for interactive demo trips while preserving historical fixture simulation", async () => {
@@ -590,9 +590,9 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(loadingHtml).toContain("Restoring active trip session from AWS backend...");
-    expect(loadingHtml).toContain("AWS BACKEND DISCONNECTED");
-    expect(loadingHtml).toContain("DEMO_SIMULATED");
+    expect(loadingHtml).toContain("Restoring your saved trip…");
+    expect(loadingHtml).toContain("Disconnected");
+    expect(loadingHtml).toContain("Demo data");
 
     await store.bootstrap();
     const readyHtml = renderToStaticMarkup(
@@ -603,9 +603,9 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(readyHtml).toContain("No active trips are currently stored on the AWS backend");
-    expect(readyHtml).toContain("AWS BACKEND CONNECTED");
-    expect(readyHtml).toContain("DEMO_SIMULATED");
+    expect(readyHtml).toContain("No active trips are saved yet. You are seeing demo data until you start a trip.");
+    expect(readyHtml).toContain("Connected");
+    expect(readyHtml).toContain("Demo data");
   });
 
   it("transitions off loading for unexpected 500, 502, and 403 startup errors and supports retry", async () => {
@@ -647,7 +647,7 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
           onOpenMethodology={() => {}}
         />
       );
-      expect(errorHtml).toContain(`Backend request failed (${status} ${code})`);
+      expect(errorHtml).toContain(`Request failed (${status} ${code})`);
       expect(errorHtml).toContain("Retry");
 
       await store.retryLastAction();
@@ -691,8 +691,8 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         onOpenMethodology={() => {}}
       />
     );
-    expect(html).toContain("Backend request failed (502 BAD_GATEWAY)");
-    expect(html).toContain("Preserving the last known evaluation for trip trip-kee");
+    expect(html).toContain("Request failed (502 BAD_GATEWAY)");
+    expect(html).toContain("Showing the last saved check for trip trip-kee");
   });
 
   it("scopes monitor deduplication strictly to the active trip instead of global duplicates", async () => {
@@ -796,11 +796,11 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       />
     );
 
-    expect(html).toContain("ARCHIVED JOURNEY");
-    expect(html).toContain("ARCHIVED EXPIRED JOURNEY (NO LONGER MONITORED)");
-    expect(html).toContain("ARCHIVED · EXPIRED");
-    expect(html).toContain("Historical journey no longer actively monitored");
-    expect(html).toContain("Start Current-Time Demo Trip");
+    expect(html).toContain("Past trip · trip-arc");
+    expect(html).toContain("Past trip (no longer checked)");
+    expect(html).toContain("Past trip");
+    expect(html).toContain("This trip has already passed");
+    expect(html).toContain("Start new demo trip");
   });
 });
 

@@ -191,23 +191,23 @@ describe("English baseline DOM text guard", () => {
       />
     );
     const text = extractVisibleText(html);
-    expect(text).toContain("ACTIVE SESSION · trp_base");
-    expect(text).toContain("AGE 24 MIN");
+    expect(text).toContain("Active trip · trp_base");
+    expect(text).toContain("Updated 24 min ago");
     expect(text).toContain("Bengaluru City → Mysuru Junction → Mangaluru Central");
-    expect(text).toContain("Transfer Needed 12 min 4m + 8m (different)");
-    expect(text).toContain("Nominal Slack +6 min Dep 06:51 IST");
-    expect(text).toContain("Worst-Case Slack -4 min ±10 min band");
-    expect(text).toContain("Simulate Delay & Risk →");
-    expect(text).toContain("Customize Route");
-    expect(text).toContain("How uncertainty works ↓");
-    expect(text).toContain("STALE TELEMETRY · 24m old");
-    expect(text).toContain("-4 min worst-case");
-    expect(text).toContain("Why this connection is at risk.");
-    expect(text).toContain("Transfer & Explainability");
-    expect(text).toContain("Alert Deduplication & Simulator");
+    expect(text).toContain("Time needed to change trains 12 min 4 for you + 8 to reach another platform");
+    expect(text).toContain("Time to spare +6 min Leaves 06:51 IST");
+    expect(text).toContain("If delays grow -4 min Could change by ±10 min");
+    expect(text).toContain("Try a delay →");
+    expect(text).toContain("Change route");
+    expect(text).toContain("How this is calculated ↓");
+    expect(text).toContain("Out of date · 24m ago");
+    expect(text).toContain("-4 min if delays grow");
+    expect(text).toContain("Why you might miss this connection.");
+    expect(text).toContain("Why & details");
+    expect(text).toContain("Demo & alerts");
     expect(text).toContain("Component Specimen");
-    expect(text).toContain("No feasible backup service");
-    expect(text).toContain("Simulated Data Transparency");
+    expect(text).toContain("No backup train found");
+    expect(text).toContain("Demo data, not live railway information.");
   });
 
   it("matches exact baseline copy for MISSED + alerts + deduplication view", () => {
@@ -239,16 +239,16 @@ describe("English baseline DOM text guard", () => {
       />
     );
     const text = extractVisibleText(html);
-    expect(text).toContain("Simulate delay & verify idempotent alerts");
-    expect(text).toContain("Winter Fog & Stale Feed (3m · 24m old)");
-    expect(text).toContain("Leg 1 Delay (minutes)");
-    expect(text).toContain("Telemetry Age (minutes)");
-    expect(text).toContain("Run Backend Simulation");
-    expect(text).toContain("Run Monitor Sweep");
-    expect(text).toContain("Customize Journey");
-    expect(text).toContain("DUPLICATE ALERT SUPPRESSED");
-    expect(text).toContain("State-Transition Alert Log (1)");
-    expect(text).toContain("ESCALATION_TO_MISSED");
+    expect(text).toContain("Try a delay and see how the alert changes");
+    expect(text).toContain("Winter fog & old data (3m late · 24m old)");
+    expect(text).toContain("Delay on first train (min)");
+    expect(text).toContain("How old the train data is (min)");
+    expect(text).toContain("Run demo");
+    expect(text).toContain("Check all trips now");
+    expect(text).toContain("Change route");
+    expect(text).toContain("Repeat alert skipped");
+    expect(text).toContain("Alert history (1)");
+    expect(text).toContain("Connection missed");
   });
 
   it("matches exact baseline copy for offline, empty, modal, shell, and specimen views", () => {
@@ -274,9 +274,9 @@ describe("English baseline DOM text guard", () => {
         />
       )
     );
-    expect(offlineText).toContain("OFFLINE · READ-ONLY (503)");
-    expect(offlineText).toContain("Backend unreachable · Read-only mode (503)");
-    expect(offlineText).toContain("Reconnect Backend");
+    expect(offlineText).toContain("Offline · Read-only");
+    expect(offlineText).toContain("Cannot reach service · Read-only");
+    expect(offlineText).toContain("Reconnect");
 
     const emptyText = extractVisibleText(
       renderToStaticMarkup(
@@ -292,8 +292,8 @@ describe("English baseline DOM text guard", () => {
         />
       )
     );
-    expect(emptyText).toContain("No active tracked trips on backend");
-    expect(emptyText).toContain("Start Demo Tracked Trip");
+    expect(emptyText).toContain("No active trips yet");
+    expect(emptyText).toContain("Start demo trip");
 
     const modalText = extractVisibleText(
       renderToStaticMarkup(
@@ -309,12 +309,12 @@ describe("English baseline DOM text guard", () => {
         />
       )
     );
-    expect(modalText).toContain("Create or Customize Two-Train Journey");
-    expect(modalText).toContain("Scenario Presets · DEMO_SIMULATED");
-    expect(modalText).toContain("Leg 1 · Incoming Train");
-    expect(modalText).toContain("Leg 2 · Connecting Train");
-    expect(modalText).toContain("Transfer & Alert Settings");
-    expect(modalText).toContain("Create Tracked Trip");
+    expect(modalText).toContain("Change or create your trip");
+    expect(modalText).toContain("Sample trips · Demo data");
+    expect(modalText).toContain("First train");
+    expect(modalText).toContain("Connecting train");
+    expect(modalText).toContain("Buffer & alert settings");
+    expect(modalText).toContain("Save trip");
     expect(modalText).toContain("Cancel");
 
     const shellText = extractVisibleText(
@@ -337,7 +337,7 @@ describe("English baseline DOM text guard", () => {
     expect(shellText).toContain("Fog Mode");
     expect(shellText).toContain("Built for Winter Hacks");
     expect(shellText).toContain("Design Specimen");
-    expect(shellText).toContain("DATA MODE: DEMO_SIMULATED · Illustrative demo fixtures only");
+    expect(shellText).toContain("Demo data, not live railway information.");
 
     const specimenText = extractVisibleText(renderToStaticMarkup(<DesignSpecimen showBackdrop={false} />));
     expect(specimenText).toContain("Editorial Winter Tokens & Primitives");

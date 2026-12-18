@@ -195,7 +195,9 @@ export function AppShell({
 
             <div className="fm-masthead-actions">
               <LanguageSwitcher />
-              <span className="fm-mode-tag tabular-nums">{dataMode}</span>
+              <span className="fm-mode-tag tabular-nums" title={dataMode} data-mode={dataMode}>
+                {t("risk.state.NEUTRAL")}
+              </span>
               <Button
                 variant="primary"
                 size="sm"
@@ -228,8 +230,8 @@ export function AppShell({
           <span>
             {t("brand.footerLine")}
           </span>
-          <span className="tabular-nums">
-            {t("brand.footerDataMode", { mode: dataMode })}
+          <span className="tabular-nums" title={dataMode} data-mode={dataMode}>
+            {t("brand.footerDataMode", { mode: t("risk.state.NEUTRAL") })}
           </span>
         </div>
       </footer>

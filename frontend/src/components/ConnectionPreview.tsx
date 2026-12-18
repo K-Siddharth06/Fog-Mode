@@ -117,6 +117,12 @@ export function ConnectionPreview({
     void session.runSimulation(found.delayMin, found.feedAgeMin);
   };
 
+  const modeLabel =
+    dataSource.mode === "LIVE" ? t("dataMode.LIVE") : t("risk.state.NEUTRAL");
+  const fallbackModeLabel =
+    (nextFeasibleService?.service.dataMode as string | undefined) === "LIVE"
+      ? t("dataMode.LIVE")
+      : t("risk.state.NEUTRAL");
   const localizedDataLabel = localizeDataSourceLabel(dataSource, locale);
   const localizedSummary = localizeEvaluationSummary(activeEval, locale);
   const localizedOrigin = localizeStationName(activeJourney.leg1.origin, locale);
@@ -126,6 +132,13 @@ export function ConnectionPreview({
   const localizedRelation = t(`risk.platformRelation.${margins.platformRelation}` as const);
   const localizedNextReason = nextFeasibleService
     ? localizeNextServiceReason(nextFeasibleService, margins.uncertaintyMin, locale)
+    : "";
+  const localizedTakeBackupHint = nextFeasibleService
+    ? t("fallback.takeBackupHint", {
+        connectingTrain: `${activeJourney.leg2.lineName} (${activeJourney.leg2.serviceId})`,
+        backupTrain: `${nextFeasibleService.service.lineName} (${nextFeasibleService.service.serviceId})`,
+        time: formatIstTime(nextFeasibleService.service.scheduledDeparture, locale)
+      })
     : "";
 
   const handleOpenCustomModal = () => {
@@ -143,7 +156,9 @@ export function ConnectionPreview({
               className="fm-pill-row fm-stagger-hero"
               style={{ "--fm-stagger": 0 } as CSSProperties}
             >
-              <span className="fm-sky-pill">{dataSource.mode}</span>
+              <span className="fm-sky-pill" title={dataSource.mode} data-mode={dataSource.mode}>
+                {modeLabel}
+              </span>
               <span className="fm-sky-pill fm-sky-pill--chai">
                 {activeTrip
                   ? activeTrip.active
@@ -194,11 +209,11 @@ export function ConnectionPreview({
               style={{ "--fm-stagger": 3 } as CSSProperties}
             >
               {t("hero.summarySentence", {
-                leg1Line: activeJourney.leg1.lineName,
-                delay: animDelay,
-                age: animDataAge,
-                worstCase: animWorstCase,
-                leg2Line: activeJourney.leg2.lineName
+                arrival: formatIstTime(margins.predictedArrival1, locale),
+                departure: formatIstTime(activeJourney.leg2.scheduledTime, locale),
+                needed: animTransferNeeded,
+                spare: animSlack,
+                age: animDataAge
               })}
             </p>
 
@@ -313,7 +328,7 @@ export function ConnectionPreview({
                   <span>·</span>
                   <span>{t("hero.uncertaintyMeta", { uncertainty: animUncertainty })}</span>
                   <span>·</span>
-                  <span>{dataSource.mode}</span>
+                  <span title={dataSource.mode}>{modeLabel}</span>
                 </div>
               </div>
             </div>
@@ -326,8 +341,8 @@ export function ConnectionPreview({
                 <PixelSnowCap className="fm-card-snowcap" />
                 <div className="fm-snow-card">
                   <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                    <p className="fm-section-kicker">
-                      {t("fallback.kicker", { mode: nextFeasibleService.service.dataMode })}
+                    <p className="fm-section-kicker" title={nextFeasibleService.service.dataMode}>
+                      {t("fallback.kicker", { mode: fallbackModeLabel })}
                     </p>
                     {nextFeasibleService.isTentativeDueToStaleData ? (
                       <Badge tone="AT_RISK" label={t("fallback.tentativeBadge")} />
@@ -361,7 +376,7 @@ export function ConnectionPreview({
                     </div>
                   </div>
                   <p className="fm-verdict-copy" style={{ marginTop: "0.5rem" }}>
-                    {localizedNextReason}
+                    {localizedTakeBackupHint} {localizedNextReason}
                   </p>
                   {nextFeasibleService.isTentativeDueToStaleData ? (
                     <p className="fm-fallback-warning">
@@ -377,8 +392,8 @@ export function ConnectionPreview({
               >
                 <PixelSnowCap className="fm-card-snowcap" />
                 <div className="fm-snow-card">
-                  <p className="fm-section-kicker">
-                    {t("fallback.kicker", { mode: dataSource.mode })}
+                  <p className="fm-section-kicker" title={dataSource.mode}>
+                    {t("fallback.kicker", { mode: modeLabel })}
                   </p>
                   <p className="fm-next-figure">{t("fallback.noneTitle")}</p>
                   <p className="fm-verdict-copy">
@@ -564,8 +579,8 @@ export function ConnectionPreview({
                       hub: locale === "en" ? activeJourney.leg1.destination.toUpperCase() : localizedHub
                     })}
                   </span>
-                  <span className="tabular-nums">
-                    {t("transfer.barMeta", { mode: dataSource.mode, age: animDataAge })}
+                  <span className="tabular-nums" title={dataSource.mode}>
+                    {t("transfer.barMeta", { mode: modeLabel, age: animDataAge })}
                   </span>
                 </div>
 
@@ -586,6 +601,7 @@ export function ConnectionPreview({
                         hub: localizedHub,
                         predictedArrival: formatIstTime(margins.predictedArrival1, locale),
                         delay: animDelay,
+                        needed: animTransferNeeded,
                         leg2Line: activeJourney.leg2.lineName,
                         leg2Id: activeJourney.leg2.serviceId,
                         destination: localizedDest,
@@ -685,7 +701,7 @@ export function ConnectionPreview({
                         : apiConfig.isRemote
                           ? t("simulator.statusAwsDisconnected")
                           : t("simulator.statusLocalDisconnected")}{" "}
-                    · {dataSource.mode}
+                    · <span title={dataSource.mode}>{modeLabel}</span>
                   </span>
                 </div>
 
@@ -851,14 +867,14 @@ export function ConnectionPreview({
               {t("transparency.heading")}
             </h2>
             <p className="fm-editorial-copy">
-              {t("transparency.body", { mode: dataSource.mode })}
+              {t("transparency.body", { mode: modeLabel })}
             </p>
           </div>
           {nextFeasibleService ? (
             <div className="fm-fallback-summary">
               <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                <p className="fm-section-kicker">
-                  {t("fallback.recommendedKicker", { mode: nextFeasibleService.service.dataMode })}
+                <p className="fm-section-kicker" title={nextFeasibleService.service.dataMode}>
+                  {t("fallback.recommendedKicker", { mode: fallbackModeLabel })}
                 </p>
                 {nextFeasibleService.isTentativeDueToStaleData ? (
                   <Badge tone="AT_RISK" label={t("fallback.tentativeBadge")} />
@@ -878,7 +894,7 @@ export function ConnectionPreview({
                 <strong className="tabular-nums">{t("fallback.bandSlack", { slack: nextFeasibleService.slackMin })}</strong>
               </p>
               <p className="fm-field__hint" style={{ marginTop: "0.35rem" }}>
-                {localizedNextReason}
+                {localizedTakeBackupHint} {localizedNextReason}
               </p>
               {nextFeasibleService.isTentativeDueToStaleData ? (
                 <p className="fm-fallback-warning">
@@ -888,8 +904,8 @@ export function ConnectionPreview({
             </div>
           ) : (
             <div className="fm-fallback-summary">
-              <p className="fm-section-kicker">
-                {t("fallback.recommendedKicker", { mode: dataSource.mode })}
+              <p className="fm-section-kicker" title={dataSource.mode}>
+                {t("fallback.recommendedKicker", { mode: modeLabel })}
               </p>
               <p className="fm-leg-route">{t("fallback.noneBandTitle")}</p>
               <p className="fm-editorial-copy" style={{ marginTop: "0.375rem" }}>

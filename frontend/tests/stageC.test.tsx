@@ -301,14 +301,13 @@ describe("Milestone 5 Stage C: journey creation, validation, fallback & alerts",
       />
     );
 
-    expect(html).toContain("Scenario Presets · DEMO_SIMULATED");
+    expect(html).toContain("Sample trips · Demo data");
     expect(html).toContain("Clear Morning");
-    expect(html).toContain("Leg 1 Service ID");
-    expect(html).toContain("Leg 1 Scheduled Arrival (ISO-8601 w/ TZ)");
-    expect(html).toContain("Leg 1 Estimated Delay (min)");
-    expect(html).toContain("Leg 2 Service ID");
-    expect(html).toContain("Leg 2 Scheduled Departure (ISO-8601 w/ TZ)");
-    expect(html).toContain("Alert Email (optional)");
+    expect(html).toContain("Train number / ID");
+    expect(html).toContain("Scheduled arrival time (with timezone)");
+    expect(html).toContain("Current delay (min)");
+    expect(html).toContain("Scheduled departure time (with timezone)");
+    expect(html).toContain("Alert email (optional)");
   });
 
   it("surfaces tentative stale-telemetry warning and next-service reason, never claiming tentative backup is guaranteed", () => {
@@ -352,9 +351,9 @@ describe("Milestone 5 Stage C: journey creation, validation, fallback & alerts",
       />
     );
 
-    expect(html).toContain("TENTATIVE · STALE TELEMETRY");
-    expect(html).toContain("do not treat as guaranteed");
-    expect(html).toContain("Earliest later train with +8 min nominal slack");
+    expect(html).toContain("Not guaranteed · Out of date");
+    expect(html).toContain("not guaranteed");
+    expect(html).toContain("Next later train (8 min to spare, not guaranteed");
     expect(html).toContain("FM-272");
   });
 
@@ -379,8 +378,8 @@ describe("Milestone 5 Stage C: journey creation, validation, fallback & alerts",
       />
     );
 
-    expect(html).toContain("No feasible backup service");
-    expect(html).toContain("Fog Mode never invents fallback trains.");
+    expect(html).toContain("No backup train found");
+    expect(html).toContain("Fog Mode never makes up trains.");
   });
 
   it("formats IST timestamps and renders full alert details after session restoration", async () => {
@@ -489,10 +488,10 @@ describe("Milestone 5 Stage C: journey creation, validation, fallback & alerts",
     );
 
     expect(html).toContain("17 Dec, 06:25 IST");
-    expect(html).toContain("ESCALATION_TO_MISSED");
-    expect(html).toContain("AT_RISK → MISSED");
-    expect(html).toContain("RECORDED_LOCAL");
+    expect(html).toContain("Connection missed");
+    expect(html).toContain("Demo data · At risk → Missed (Connection missed)");
+    expect(html).toContain("Saved locally");
     expect(html).toContain("Alert stored for ops@fogmode.in (local Stage C mode).");
-    expect(html).toContain("Key: trp_restored:0:AT_RISK-&gt;MISSED");
+    expect(html).toContain("Alert ID: trp_restored:0:AT_RISK-&gt;MISSED");
   });
 });

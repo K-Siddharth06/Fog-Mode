@@ -24,10 +24,10 @@
     "partnerAlt": "AWS Winter Hacks માટે WeMakeDevs લોગો",
     "partnerLabel": "Winter Hacks માટે નિર્મિત",
     "footerLine": "Fog Mode · બે-ટ્રેન કનેક્શન જોખમ સહાયક · WeMakeDevs × AWS Winter Hacks માટે નિર્મિત",
-    "footerDataMode": "ડેટા મોડ: {{mode}} · ફક્ત ડેમો / સિમ્યુલેટેડ ડેટા"
+    "footerDataMode": "{{mode}}, લાઇવ રેલવે માહિતી નથી."
   },
   "dataMode": {
-    "DEMO_SIMULATED": "સિમ્યુલેટેડ રેલ ટ્રેકિંગ અપડેટ (ડેમો ડેટા)",
+    "DEMO_SIMULATED": "ડેમો ડેટા, લાઇવ રેલવે માહિતી નથી.",
     "LIVE": "લાઇવ રેલ ટ્રેકિંગ અપડેટ"
   },
   "risk": {
@@ -35,13 +35,13 @@
       "SAFE": "સુરક્ષિત",
       "AT_RISK": "જોખમમાં",
       "MISSED": "ચૂકી ગયા",
-      "NEUTRAL": "DEMO_SIMULATED"
+      "NEUTRAL": "ડેમો ડેટા"
     },
     "recoveredBadge": "ફરી સુરક્ષિત",
     "platformRelation": {
-      "same": "એક જ",
-      "different": "અલગ",
-      "unknown": "અજાણ્યું"
+      "same": "એક જ પ્લેટફોર્મ",
+      "different": "બીજા પ્લેટફોર્મ પર જવા માટે",
+      "unknown": "પ્લેટફોર્મ ખબર ન હોય તો"
     },
     "summary": {
       "SAFE": "કનેક્શન સુરક્ષિત છે (સૌથી ખરાબ સ્થિતિમાં પણ {{worstCase}} મિનિટ વધારાનો સમય બાકી છે).",
@@ -51,7 +51,7 @@
     },
     "reasons": {
       "TRANSFER_REQUIREMENT": {
-        "title": "ટ્રેન બદલવાનો સમય",
+        "title": "ટ્રેન બદલવા માટેનો સમય",
         "detail": "{{transferNeeded}} મિનિટ જરૂરી ({{userBuffer}} મિનિટ તમારો બફર સમય + {{platformBuffer}} મિનિટ {{relation}} પ્લેટફોર્મ બફર)."
       },
       "LEG1_DELAY": {
@@ -60,8 +60,8 @@
         "detailDelayed": "પહેલી ટ્રેનમાં અંદાજે +{{delay}} મિનિટનો વિલંબ છે."
       },
       "DATA_UNCERTAINTY": {
-        "titleFresh": "ટ્રેકિંગ અપડેટની તાજગી",
-        "titleStale": "જૂના ડેટાની અનિશ્ચિતતા",
+        "titleFresh": "ટ્રેન ડેટા તાજો છે",
+        "titleStale": "ટ્રેન ડેટા જૂનો છે",
         "detailFresh": "ટ્રેકિંગ અપડેટ {{age}} મિનિટ જૂનો છે (મૂળ અનિશ્ચિતતા ±{{uncertainty}} મિનિટ).",
         "detailStale": "છેલ્લો અપડેટ {{age}} મિનિટ જૂનો હોવાથી અનિશ્ચિતતા ±{{uncertainty}} મિનિટ સુધી વધી છે."
       },
@@ -71,7 +71,7 @@
       },
       "CONNECTION_SLACK": {
         "titleSafe": "પૂરતો વધારાનો સમય",
-        "titleAtRisk": "ઓછો અથવા અનિશ્ચિત સમય",
+        "titleAtRisk": "ખૂબ ઓછો વધારાનો સમય",
         "detailSafe": "સામાન્ય વધારાનો સમય {{slack}} મિનિટ છે; ખરાબ સ્થિતિમાં પણ {{worstCase}} મિનિટ બચે છે.",
         "detailAtRisk": "સામાન્ય વધારાનો સમય {{slack}} મિનિટ છે, પરંતુ ±{{uncertainty}} મિનિટ અનિશ્ચિતતામાં તે {{worstCase}} મિનિટ થઈ શકે છે."
       }
@@ -82,69 +82,70 @@
     "activeSession": "સક્રિય મુસાફરી · {{shortId}}",
     "archivedJourney": "સંગ્રહિત મુસાફરી · {{shortId}}",
     "offlinePill": "ઓફલાઇન · ફક્ત વાંચવા માટે (503)",
-    "agePill": "અપડેટ ઉંમર {{age}} મિ.",
+    "agePill": "{{age}} મિ. પહેલાં અપડેટ",
     "eyebrowOfflineWithTrip": "{{label}} · ઓફલાઇન ફક્ત વાંચવા માટે (છેલ્લું મૂલ્યાંકન સાચવેલું)",
     "eyebrowOfflineNoTrip": "બેકએન્ડ ઓફલાઇન (503) · ફક્ત ડેમો પૂર્વાવલોકન",
     "eyebrowActive": "{{label}} · પુનઃસ્થાપિત બેકએન્ડ સત્ર",
     "eyebrowArchived": "{{label}} · મુદત પૂરી થયેલી મુસાફરી (દેખરેખ બંધ)",
     "eyebrowStatic": "{{label}} · સ્થિર ડેમો પૂર્વાવલોકન (સક્રિય મુસાફરી નથી)",
-    "summarySentence": "{{leg1Line}} ટ્રેનમાં ધુમ્મસને કારણે અંદાજે +{{delay}} મિનિટનો વિલંબ છે અને ટ્રેકિંગ અપડેટ {{age}} મિનિટ જૂનો છે; {{leg2Line}} ઉપડતાં પહેલાં ખરાબ સ્થિતિમાં {{worstCase}} મિનિટ બચે છે.",
-    "transferNeeded": "જરૂરી ફેરબદલ સમય",
+    "summarySentence": "તમારી ટ્રેન {{arrival}} વાગ્યે પહોંચશે. આગળની ટ્રેન {{departure}} વાગ્યે ઉપડશે. ટ્રેન બદલવા {{needed}} મિનિટ જોઈએ, એટલે અંદાજે {{spare}} મિનિટ બાકી છે. ડેટા {{age}} મિનિટ જૂનો છે, એટલે આ બદલાઈ શકે છે.",
+    "transferNeeded": "ટ્રેન બદલવાનો સમય",
     "minutesValue": "{{value}} મિ.",
-    "transferSub": "{{userBuffer}} મિ. + {{platformBuffer}} મિ. ({{relation}})",
-    "nominalSlack": "સામાન્ય વધારાનો સમય",
+    "transferSub": "{{userBuffer}} તમારા માટે + {{platformBuffer}} {{relation}}",
+    "nominalSlack": "વધારાનો સમય",
     "depAt": "પ્રસ્થાન {{time}}",
-    "worstCaseSlack": "ખરાબ સ્થિતિનો સમય",
-    "uncertaintyBand": "±{{uncertainty}} મિનિટ મર્યાદા",
-    "ctaSimulate": "વિલંબ અને જોખમ સિમ્યુલેશન →",
+    "worstCaseSlack": "વિલંબ વધે તો",
+    "uncertaintyBand": "±{{uncertainty}} મિ. બદલાઈ શકે",
+    "ctaSimulate": "વિલંબ અજમાવો →",
     "ctaCustomize": "રૂટ બદલો",
-    "ctaMethodology": "અનિશ્ચિતતા કેવી રીતે ગણાય છે ↓",
-    "staleTelemetry": "જૂનો અપડેટ",
-    "freshTelemetry": "તાજો અપડેટ",
+    "ctaMethodology": "ગણતરી કેવી રીતે ↓",
+    "staleTelemetry": "ડેટા જૂનો છે",
+    "freshTelemetry": "ડેટા તાજો છે",
     "ageOld": "{{age}} મિ. જૂનો",
-    "worstCaseFigure": "ખરાબ સ્થિતિ: {{value}} મિ.",
+    "worstCaseFigure": "વિલંબ વધે તો {{value}} મિ.",
     "bestCaseMeta": "શ્રેષ્ઠ સ્થિતિ: +{{best}} મિ.",
-    "uncertaintyMeta": "અનિશ્ચિતતા: ±{{uncertainty}} મિ."
+    "uncertaintyMeta": "અંદાજે {{uncertainty}} મિ. બદલાઈ શકે"
   },
   "fallback": {
-    "kicker": "આગામી ઉપલબ્ધ ટ્રેન · {{mode}}",
-    "recommendedKicker": "ભલામણ કરેલ વૈકલ્પિક ટ્રેન · {{mode}}",
-    "tentativeBadge": "સંભવિત · જૂનો અપડેટ",
+    "kicker": "બેકઅપ ટ્રેન · {{mode}}",
+    "recommendedKicker": "બેકઅપ ટ્રેન · {{mode}}",
+    "tentativeBadge": "નક્કી નથી · ડેટા જૂનો",
     "figure": "{{serviceId}} · +{{slack}} મિ. વધારાનો સમય",
     "destinationTransfer": "ગંતવ્ય · ફેરબદલ",
     "destinationDetail": "{{destination}} (પ્લેટફોર્મ {{platform}}) · {{transfer}} મિ. જરૂરી",
     "tbd": "નક્કી નથી",
     "reasonFresh": "{{slack}} મિનિટ સામાન્ય વધારાના સમય સાથે આગામી ઉપલબ્ધ ટ્રેન ({{transfer}} મિનિટ ફેરબદલ સમય જરૂરી).",
     "reasonTentative": "આગામી ઉપલબ્ધ ટ્રેન ({{slack}} મિનિટ સામાન્ય વધારાનો સમય, ±{{uncertainty}} મિનિટ અનિશ્ચિતતાને કારણે સંભવિત).",
-    "warningHero": "જૂના ડેટાને કારણે આ ફક્ત સંભવિત વિકલ્પ છે: અનિશ્ચિતતા વધારાના સમય કરતાં વધુ છે, નિશ્ચિત ન માનો.",
-    "warningBand": "જૂના ડેટાને કારણે આ ફક્ત સંભવિત વિકલ્પ છે: આધાર રાખતાં પહેલાં સ્ટેશન બોર્ડ તપાસો.",
+    "warningHero": "ટ્રેન ડેટા જૂનો છે, એટલે આ બેકઅપ ટ્રેન પાક્કી નથી.",
+    "warningBand": "ટ્રેન ડેટા જૂનો છે, ભરોસો કરતાં પહેલાં સ્ટેશન બોર્ડ જુઓ.",
     "noneTitle": "કોઈ વૈકલ્પિક ટ્રેન ઉપલબ્ધ નથી",
-    "noneBody": "{{origin}} → {{destination}} રૂટ માટે DEMO_SIMULATED સમયપત્રકમાં અંદાજિત આગમન અને ફેરબદલ સમય પછી કોઈ ટ્રેન નથી; Fog Mode કાલ્પનિક ટ્રેનો બનાવતું નથી.",
+    "noneBody": "{{origin}} → {{destination}} રૂટ માટે આ ડેમો સમયપત્રકમાં સમયસર ઉપડતી પછીની ટ્રેન નથી. Fog Mode કાલ્પનિક ટ્રેનો બનાવતું નથી.",
     "noneBandTitle": "વૈકલ્પિક ટ્રેન ઉપલબ્ધ નથી",
-    "noneBandBody": "{{origin}} → {{destination}} રૂટ માટે DEMO_SIMULATED સમયપત્રકમાં અંદાજિત આગમન અને ફેરબદલ સમય પછી આગામી ટ્રેન નથી.",
+    "noneBandBody": "{{origin}} → {{destination}} રૂટ માટે આ ડેમો સમયપત્રકમાં સમયસર ઉપડતી પછીની ટ્રેન નથી.",
     "bandPlatform": "(પ્લેટફોર્મ {{platform}})",
-    "bandSlack": "+{{slack}} મિ. વધારાનો સમય"
+    "bandSlack": "+{{slack}} મિ. વધારાનો સમય",
+    "takeBackupHint": "જો {{connectingTrain}} ચૂકી જાઓ, તો {{time}} વાગ્યે {{backupTrain}} લો."
   },
   "tabs": {
     "sectionAria": "મુસાફરી વિગતો, જોખમ સિમ્યુલેટર અને એલર્ટ ઇતિહાસ",
-    "transfer": "ફેરબદલ અને સમજૂતી",
-    "alerts": "એલર્ટ અને સિમ્યુલેશન",
+    "transfer": "શા માટે અને વિગત",
+    "alerts": "ડેમો અને એલર્ટ",
     "specimen": "ઘટક નમૂનો"
   },
   "transfer": {
     "bar": "{{state}} · {{hub}} ખાતે બે-ટ્રેન ફેરબદલ",
-    "barMeta": "{{mode}} · {{age}} મિ. જૂનો",
+    "barMeta": "{{mode}} · {{age}} મિ. પહેલાં અપડેટ",
     "headingSafe": "વર્તમાન મર્યાદાઓમાં આ કનેક્શન સુરક્ષિત લાગે છે.",
     "headingMissed": "આ કનેક્શન ચૂકી ગયા હોવાનું અનુમાન છે.",
     "headingAtRisk": "આ કનેક્શન જોખમમાં કેમ છે (ચૂકી શકે છે).",
-    "body": "તમારી {{leg1Line}} ({{leg1Id}}) ટ્રેન {{origin}} થી +{{delay}} મિનિટ સિમ્યુલેટેડ વિલંબ સાથે {{predictedArrival}} વાગ્યે {{hub}} પહોંચશે. {{destination}} જતી {{leg2Line}} ({{leg2Id}}) પકડવા માટે {{slack}} મિનિટ સામાન્ય વધારાનો સમય અને ±{{uncertainty}} મિનિટ અનિશ્ચિતતામાં ખરાબ સ્થિતિમાં {{worstCase}} મિનિટ બચે છે.",
+    "body": "તમારી {{leg1Line}} ({{leg1Id}}) ટ્રેન {{hub}} પર {{predictedArrival}} વાગ્યે પહોંચશે (અંદાજે {{delay}} મિ. મોડી). {{destination}} જતી {{leg2Line}} ({{leg2Id}}) માટે બદલવામાં {{needed}} મિ. જોઈએ. {{slack}} મિ. વધારાના બચે છે; વિલંબ વધે તો {{worstCase}} મિ. (અંદાજે {{uncertainty}} મિ. બદલાઈ શકે).",
     "leg1Tag": "પહેલી ટ્રેન · {{id}}",
-    "leg1Meta": "{{line}} · નિર્ધારિત {{sched}} · અંદાજિત {{pred}} · પ્લેટફોર્મ {{platform}}",
+    "leg1Meta": "{{line}} · નિર્ધારિત {{sched}}, અપેક્ષિત {{pred}}, પ્લેટફોર્મ {{platform}}",
     "hubTag": "ટ્રાન્સફર સ્ટેશન · {{hub}}",
     "hubMeta": "{{minutes}} મિનિટ જરૂરી ({{relation}} પ્લેટફોર્મ નિયમ)",
     "leg2Tag": "બીજી ટ્રેન · {{id}}",
-    "leg2Meta": "{{line}} · પ્રસ્થાન {{dep}} · પ્લેટફોર્મ {{platform}}",
-    "ctaSimulator": "વિલંબ અને અપડેટ સિમ્યુલેશન →",
+    "leg2Meta": "{{line}} · ઉપડે {{dep}}, પ્લેટફોર્મ {{platform}}",
+    "ctaSimulator": "વિલંબ અજમાવો →",
     "ctaSpecimen": "UI ઘટક નમૂનો જુઓ"
   },
   "simulator": {
@@ -155,7 +156,7 @@
     "statusLocalConnected": "બેકએન્ડ જોડાયેલું છે (/api)",
     "statusAwsDisconnected": "AWS બેકએન્ડ ડિસ્કનેક્ટ છે",
     "statusLocalDisconnected": "સ્થાનિક બેકએન્ડ :3001 જરૂરી",
-    "heading": "વિલંબ સિમ્યુલેટ કરો અને ડુપ્લિકેટ-મુક્ત એલર્ટ ચકાસો",
+    "heading": "વિલંબ અજમાવો અને એલર્ટ કેવી રીતે બદલાય છે જુઓ",
     "presetLabel": "પ્રીસેટ પરિસ્થિતિ પસંદ કરો",
     "presets": {
       "safe-clear": "સ્વચ્છ સવાર (0 મિ. વિલંબ · તાજો અપડેટ)",
@@ -169,26 +170,26 @@
       "missed-heavy": "ચૂકી ગયા",
       "recover-safe": "ફરી સુરક્ષિત"
     },
-    "description": "દરેક સિમ્યુલેશન {{endpoint}} પર વાસ્તવિક વિનંતી મોકલે છે અને બેકએન્ડ ચકાસણી પછી જ સ્થિતિ બદલે છે અથવા એલર્ટ નોંધે છે.",
-    "delayLabel": "પહેલી ટ્રેનનો વિલંબ (મિનિટ)",
-    "ageLabel": "ટ્રેકિંગ અપડેટ ઉંમર (મિનિટ)",
+    "description": "વિલંબ કે ડેટાની ઉંમર બદલો, પછી ડેમો ચલાવી સ્થિતિ અને એલર્ટ જુઓ.",
+    "delayLabel": "પહેલી ટ્રેનનો વિલંબ (મિ.)",
+    "ageLabel": "ટ્રેન ડેટા કેટલો જૂનો છે (મિ.)",
     "errorTitle": "સિમ્યુલેશન વિનંતી નિષ્ફળ",
     "errorRetry": "ફરી પ્રયાસ કરો",
     "monitorErrorTitle": "મોનિટર તપાસ નિષ્ફળ",
     "monitorErrorRetry": "મોનિટર ફરી ચલાવો",
     "runBusy": "બેકએન્ડ પર ગણતરી ચાલુ…",
-    "runIdle": "બેકએન્ડ સિમ્યુલેશન ચલાવો",
+    "runIdle": "ડેમો ચલાવો",
     "monitorBusy": "મોનિટર ચાલી રહ્યું છે…",
-    "monitorIdle": "મોનિટર તપાસ ચલાવો",
-    "customize": "મુસાફરી બદલો",
+    "monitorIdle": "બધી મુસાફરી હમણાં તપાસો",
+    "customize": "રૂટ બદલો",
     "duplicateBadge": "ડુપ્લિકેટ એલર્ટ રોકાયું",
     "monitorSummary": "મોનિટરે {{evaluated}} મુસાફરીઓ તપાસી · {{transitions}} ફેરફાર · {{alerts}} એલર્ટ નોંધાયા ({{duplicates}} ડુપ્લિકેટ રોકાયા)",
     "delayInvalid": "સિમ્યુલેટેડ વિલંબ 0 અથવા વધુ મિનિટ હોવો જોઈએ.",
     "ageInvalid": "અપડેટ ઉંમર 0 અથવા વધુ મિનિટ હોવી જોઈએ."
   },
   "alerts": {
-    "logTitle": "સ્થિતિ-ફેરફાર એલર્ટ લોગ ({{count}})",
-    "emptyTitle": "સુરક્ષિત → જોખમમાં · જોખમમાં → ચૂકી ગયા · ફરી સુરક્ષિત",
+    "logTitle": "એલર્ટ ઇતિહાસ ({{count}})",
+    "emptyTitle": "સુરક્ષિતથી જોખમમાં, જોખમથી ચૂકી ગયા, પછી ફરી સુરક્ષિત",
     "emptyBody": "સ્થિતિ ફેરફાર, રિકવરી એલર્ટ અને ડુપ્લિકેટ રોકથામ જોવા ડાબી બાજુ સિમ્યુલેશન ચલાવો.",
     "keyLabel": "કી: {{key}}",
     "transition": {
@@ -206,15 +207,15 @@
   },
   "transparency": {
     "kicker": "ડેમો ડેટા પારદર્શિતા",
-    "heading": "નિશ્ચિત ડેમો ડેટા પર આધારિત — નકલી લાઇવ ફીડ નહીં.",
-    "body": "આ પૂર્વાવલોકનની દરેક ટ્રેન, આગમન સમય, પ્લેટફોર્મ અને વૈકલ્પિક સેવા {{mode}} ચિહ્નિત છે. બેકએન્ડ ચકાસણી પછી જ જોખમ મૂલ્યાંકન અપડેટ થાય છે."
+    "heading": "ડેમો ડેટા, લાઇવ રેલવે માહિતી નથી.",
+    "body": "અહીંની દરેક ટ્રેન, સમય, પ્લેટફોર્મ {{mode}} છે. ડેમો સેવાના જવાબ પછી જ સ્થિતિ બદલાય છે."
   },
   "feedback": {
     "loadingDefault": "સિમ્યુલેટેડ કનેક્શન ડેટાનું મૂલ્યાંકન થઈ રહ્યું છે...",
     "loadingRemote": "AWS બેકએન્ડથી સક્રિય મુસાફરી પુનઃસ્થાપિત થઈ રહી છે...",
     "loadingLocal": "સ્થાનિક બેકએન્ડથી સક્રિય મુસાફરી પુનઃસ્થાપિત થઈ રહી છે...",
     "retryDefault": "ફરી પ્રયાસ કરો",
-    "stale404Title": "સાચવેલી મુસાફરી દૂર થઈ (404 TRIP_NOT_FOUND)",
+    "stale404Title": "સાચવેલી મુસાફરી મળી નથી",
     "stale404RetryBusy": "નવી મુસાફરી શરૂ થઈ રહી છે…",
     "stale404Retry": "નવી મુસાફરી શરૂ કરો",
     "offlineTitle": "બેકએન્ડ ઉપલબ્ધ નથી · ફક્ત વાંચવા મોડ (503)",
@@ -226,12 +227,12 @@
     "genericErrorTitle": "બેકએન્ડ વિનંતી નિષ્ફળ ({{status}} {{code}})",
     "genericErrorWithTrip": "{{message}} મુસાફરી {{shortId}} નું છેલ્લું મૂલ્યાંકન સાચવેલું છે.",
     "emptyTitle": "બેકએન્ડ પર કોઈ સક્રિય મુસાફરી નથી",
-    "emptyAws": "AWS બેકએન્ડ પર હાલમાં કોઈ સક્રિય મુસાફરી નથી. તમે શરૂ કરો ત્યાં સુધી DEMO_SIMULATED ડેમો ડેટા દેખાશે.",
-    "emptyLocal": "સ્થાનિક બેકએન્ડ પર હાલમાં કોઈ મુસાફરી નથી. તમે શરૂ કરો ત્યાં સુધી DEMO_SIMULATED ડેમો ડેટા દેખાશે.",
+    "emptyAws": "હજી કોઈ સક્રિય મુસાફરી સાચવેલી નથી. તમે શરૂ કરો ત્યાં સુધી ડેમો ડેટા દેખાય છે.",
+    "emptyLocal": "હજી કોઈ સક્રિય મુસાફરી સાચવેલી નથી. તમે શરૂ કરો ત્યાં સુધી ડેમો ડેટા દેખાય છે.",
     "emptyActionBusy": "મુસાફરી શરૂ થઈ રહી છે…",
     "emptyAction": "ડેમો મુસાફરી શરૂ કરો",
-    "availableTripsTitle_one": "બેકએન્ડ પર {{count}} મુસાફરી ઉપલબ્ધ છે",
-    "availableTripsTitle_other": "બેકએન્ડ પર {{count}} મુસાફરીઓ ઉપલબ્ધ છે",
+    "availableTripsTitle_one": "{{count}} સાચવેલી મુસાફરી ઉપલબ્ધ છે",
+    "availableTripsTitle_other": "{{count}} સાચવેલી મુસાફરીઓ ઉપલબ્ધ છે",
     "availableTripsBody": "મૂલ્યાંકન અને એલર્ટ ઇતિહાસ જોવા હાલની મુસાફરી પસંદ કરો અથવા નવી ડેમો મુસાફરી શરૂ કરો.",
     "restoreTrip": "મુસાફરી ખોલો ({{shortId}})",
     "archivedBadge": "સંગ્રહિત · મુદત પૂરી",
@@ -254,7 +255,7 @@
     "INVALID_RESPONSE": "બેકએન્ડે ખાલી અથવા અમાન્ય JSON જવાબ આપ્યો.",
     "UNKNOWN_ERROR": "અનપેક્ષિત સત્ર ભૂલ.",
     "HTTP_STATUS": "વિનંતી સ્થિતિ {{status}} સાથે નિષ્ફળ ગઈ.",
-    "staleCleared": "સાચવેલી મુસાફરી \"{{tripId}}\" બેકએન્ડ પર મળી નથી (404 TRIP_NOT_FOUND). જૂનો સંદર્ભ દૂર કરાયો છે.",
+    "staleCleared": "સાચવેલી મુસાફરી \"{{tripId}}\" હવે ઉપલબ્ધ નથી અને દૂર કરવામાં આવી છે.",
     "retryAction": "ફરી પ્રયાસ કરો",
     "retryRequest": "વિનંતી ફરી મોકલો",
     "startNewSession": "નવી મુસાફરી શરૂ કરો"
@@ -263,12 +264,12 @@
     "close": "બંધ કરો",
     "closeAria": "મોડલ બંધ કરો",
     "title": "બે-ટ્રેન મુસાફરી બનાવો અથવા બદલો",
-    "subtitle": "POST /trips · DEMO_SIMULATED",
+    "subtitle": "ડેમો ડેટા, લાઇવ રેલવે માહિતી નથી.",
     "presetsAria": "પ્રીસેટ પરિસ્થિતિઓ",
-    "presetsKicker": "ડેમો પરિસ્થિતિઓ · DEMO_SIMULATED",
+    "presetsKicker": "નમૂના મુસાફરી · ડેમો ડેટા",
     "resetToActive": "સક્રિય રૂટ પર પાછા જાઓ",
-    "presetLoadedHint": "DEMO_SIMULATED પ્રીસેટ લોડ થયું: {{description}} મુસાફરી બનાવતાં પહેલાં કોઈપણ વિગત બદલી શકો છો.",
-    "presetDefaultHint": "ડેમો ડેટા ભરવા ઉપર DEMO_SIMULATED પરિસ્થિતિ પસંદ કરો અથવા નીચે સંપાદિત કરો.",
+    "presetLoadedHint": "નમૂના મુસાફરી લોડ થઈ: {{description}} સાચવતાં પહેલાં નીચે ફેરફાર કરી શકો છો.",
+    "presetDefaultHint": "ઉપરથી નમૂના મુસાફરી પસંદ કરો અથવા નીચે તમારી ટ્રેનો ભરો.",
     "presetEmptyHint": "{{endpoint}} જવાબ આપે ત્યારે પ્રીસેટ અહીં દેખાશે. નીચેના ફીલ્ડ સીધા {{target}} બેકએન્ડ સાથે કામ કરે છે.",
     "targetAws": "AWS",
     "targetLocal": "સ્થાનિક",
@@ -333,7 +334,7 @@
   "scenarios": {
     "indian-corridor-demo": {
       "title": "ભારતીય શિયાળુ માર્ગ (બેંગલુરુ → મૈસુરુ → મેંગલુરુ)",
-      "description": "કાવેરી એક્સપ્રેસ → વેસ્ટર્ન ઘાટ્સ એક્સપ્રેસ, મૈસુરુ જંક્શન થઈને (1 મિ. જૂના DEMO_SIMULATED ડેટા સાથે સુરક્ષિત શરૂઆત)."
+      "description": "મૈસુરુ જંક્શન થઈને કાવેરી એક્સપ્રેસથી વેસ્ટર્ન ઘાટ્સ એક્સપ્રેસ (ડેમો ડેટા, 1 મિનિટ જૂનો)."
     },
     "clear-morning": {
       "title": "સ્વચ્છ સવાર",
@@ -366,7 +367,7 @@
     "retry": "ફરી પ્રયાસ કરો"
   },
   "methodology": {
-    "pill": "જોખમ ગણતરી પદ્ધતિ",
+    "pill": "આ કેવી રીતે કામ કરે છે",
     "heading": "Fog Mode કનેક્શન અનિશ્ચિતતા કેવી રીતે માપે છે",
     "summary": "નિશ્ચિત ફેરબદલ ગણિત અને સ્પષ્ટ ડેટા-જૂનાપણું મર્યાદાઓ — જૂના ડેટાને નિશ્ચિત નથી માનતું.",
     "step1Kicker": "પગલું 01",
@@ -379,7 +380,7 @@
     "step2Body": "અનિશ્ચિતતા ±2 મિ.થી શરૂ થઈને દર 3 મિ. ડેટા ઉંમરે +1 મિ. વધે છે (મહત્તમ ±17 મિ.).",
     "step3Kicker": "પગલું 03",
     "step3Title": "આગામી ઉપલબ્ધ ટ્રેન",
-    "step3Body": "કનેક્શન ઘટે કે ચૂકી જવાય ત્યારે Fog Mode DEMO_SIMULATED સમયપત્રકમાંથી આગામી ટ્રેન શોધે છે; કાલ્પનિક ટ્રેનો બનાવતું નથી."
+    "step3Body": "સમય ઓછો હોય કે કનેક્શન ચૂકી જવાય ત્યારે Fog Mode ડેમો સમયપત્રકમાં આગામી ટ્રેન શોધે છે. તે કાલ્પનિક ટ્રેનો બનાવતું નથી."
   },
   "specimen": {
     "pill": "ડિઝાઇન નમૂનો",

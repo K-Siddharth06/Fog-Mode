@@ -155,3 +155,14 @@ Please confirm before UI translation begins:
 4. **`ta` — `platform`:** `"பிளாட்ஃபார்ம்"` (everyday speech/IRCTC English loan) vs `"நடைமேடை"` (formal Tamil Railway announcements). Which should lead in UI labels?
 5. **`bn` — `delay` / `alert` / `data`:** Confirm `"দেরি"` vs `"বিলম্ব"` and `"ডেটা"` vs `"তথ্য"`.
 6. **Stretch languages (`pa` ਪੰਜਾਬੀ, `or` ଓଡ଼ିଆ):** Deferred until after all 8 required languages pass review.
+
+---
+
+## 8. Plain-Language Style Note (Tier A UX Rewrite)
+
+When writing or updating passenger-facing strings in any language:
+- **Avoid engine terms:** Do not expose words like *nominal slack*, *worst-case slack*, *stale telemetry*, *idempotent*, *epoch*, or raw enum tags (`AT_RISK`, `DEMO_SIMULATED`, `ESCALATION_TO_MISSED`) as visible text. Keep raw codes only in developer tooltips (`title`), `data-*` attributes, API payloads, and tests.
+- **Prefer everyday railway vocabulary:** Use the words passengers actually see and hear on stations and IRCTC displays (*Time to spare*, *If delays grow*, *Train data is out of date*, *Backup train*, *Repeat alert skipped*).
+- **One idea per sentence:** Short, scannable sentences beat dense technical clauses so a stressed passenger can understand the verdict in ~3 seconds.
+- **Exact risk semantics:** *At risk* must always mean *might miss, not certain*; *Missed* must always mean *already not possible*. Never soften or exaggerate either state.
+- **Always keep demo disclosure visible:** Replace raw `DEMO_SIMULATED` badges with localized *Demo data* / *Demo data, not live railway information.* copy—never hide or remove the disclosure.

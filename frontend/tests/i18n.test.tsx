@@ -208,12 +208,12 @@ describe("custom typed i18n module", () => {
   });
 
   it("interpolates placeholders and selects Intl.PluralRules _one/_other variants", () => {
-    expect(translate("en", "hero.agePill", { age: 24 })).toBe("AGE 24 MIN");
+    expect(translate("en", "hero.agePill", { age: 24 })).toBe("Updated 24 min ago");
     expect(translate("en", "feedback.availableTripsTitle", { count: 1 })).toBe(
-      "1 tracked trip available on backend"
+      "1 saved trip available"
     );
     expect(translate("en", "feedback.availableTripsTitle", { count: 3 })).toBe(
-      "3 tracked trips available on backend"
+      "3 saved trips available"
     );
     expect(translate("hi", "feedback.availableTripsTitle", { count: 1 })).toContain("1");
     expect(translate("hi", "feedback.availableTripsTitle", { count: 3 })).toContain("3");
@@ -225,7 +225,7 @@ describe("custom typed i18n module", () => {
   });
 
   it("handles missing interpolation placeholders cleanly without crashing", () => {
-    expect(translate("en", "hero.agePill", {})).toBe("AGE  MIN");
+    expect(translate("en", "hero.agePill", {})).toBe("Updated  min ago");
   });
 
   it("persists locale safely even when localStorage throws and syncs <html lang>", () => {

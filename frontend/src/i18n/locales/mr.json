@@ -24,10 +24,10 @@
     "partnerAlt": "AWS Winter Hacks साठी WeMakeDevs भागीदार लोगो",
     "partnerLabel": "Winter Hacks साठी तयार केलेले",
     "footerLine": "Fog Mode · दोन-गाडी कनेक्शन जोखीम सहाय्यक · WeMakeDevs × AWS Winter Hacks साठी तयार केलेले",
-    "footerDataMode": "डेटा मोड: {{mode}} · फक्त डेमो / सिम्युलेटेड डेटा"
+    "footerDataMode": "{{mode}}, थेट रेल्वे माहिती नाही."
   },
   "dataMode": {
-    "DEMO_SIMULATED": "सिम्युलेटेड रेल्वे ट्रॅकिंग अपडेट (डेमो डेटा)",
+    "DEMO_SIMULATED": "डेमो डेटा, थेट रेल्वे माहिती नाही.",
     "LIVE": "लाइव्ह रेल्वे ट्रॅकिंग अपडेट"
   },
   "risk": {
@@ -35,13 +35,13 @@
       "SAFE": "सुरक्षित",
       "AT_RISK": "धोक्यात",
       "MISSED": "चुकली",
-      "NEUTRAL": "DEMO_SIMULATED"
+      "NEUTRAL": "डेमो डेटा"
     },
     "recoveredBadge": "पुन्हा सुरक्षित",
     "platformRelation": {
-      "same": "एकच",
-      "different": "वेगवेगळे",
-      "unknown": "अज्ञात"
+      "same": "एकच प्लॅटफॉर्म",
+      "different": "दुसऱ्या प्लॅटफॉर्मवर जाण्यासाठी",
+      "unknown": "प्लॅटफॉर्म माहीत नसेल तर"
     },
     "summary": {
       "SAFE": "कनेक्शन सुरक्षित आहे (अत्यंत वाईट परिस्थितीतही {{worstCase}} मिनिटे अतिरिक्त वेळ शिल्लक आहे).",
@@ -51,7 +51,7 @@
     },
     "reasons": {
       "TRANSFER_REQUIREMENT": {
-        "title": "गाडी बदलण्याचा वेळ",
+        "title": "गाडी बदलण्यासाठी लागणारा वेळ",
         "detail": "{{transferNeeded}} मिनिटे आवश्यक ({{userBuffer}} मिनिटे तुमचा बफर वेळ + {{platformBuffer}} मिनिटे {{relation}} प्लॅटफॉर्म बफर)."
       },
       "LEG1_DELAY": {
@@ -60,8 +60,8 @@
         "detailDelayed": "पहिल्या गाडीला अंदाजे +{{delay}} मिनिटे उशीर आहे."
       },
       "DATA_UNCERTAINTY": {
-        "titleFresh": "ट्रॅकिंग अपडेट ताजेपणा",
-        "titleStale": "जुन्या डेटाची अनिश्चितता",
+        "titleFresh": "रेल्वे डेटा ताजा आहे",
+        "titleStale": "रेल्वे डेटा जुना आहे",
         "detailFresh": "ट्रॅकिंग अपडेट {{age}} मिनिटे जुना आहे (मूळ अनिश्चितता ±{{uncertainty}} मिनिटे).",
         "detailStale": "शेवटचा अपडेट {{age}} मिनिटे जुना असल्याने अनिश्चितता ±{{uncertainty}} मिनिटांपर्यंत वाढली आहे."
       },
@@ -71,7 +71,7 @@
       },
       "CONNECTION_SLACK": {
         "titleSafe": "पुरेसा अतिरिक्त वेळ",
-        "titleAtRisk": "कमी किंवा अनिश्चित वेळ",
+        "titleAtRisk": "खूप कमी अतिरिक्त वेळ",
         "detailSafe": "सामान्य अतिरिक्त वेळ {{slack}} मिनिटे आहे; वाईट परिस्थितीतही {{worstCase}} मिनिटे शिल्लक राहतात.",
         "detailAtRisk": "सामान्य अतिरिक्त वेळ {{slack}} मिनिटे आहे, परंतु ±{{uncertainty}} मिनिटे अनिश्चिततेमुळे ती {{worstCase}} मिनिटांपर्यंत घटू शकते."
       }
@@ -82,69 +82,70 @@
     "activeSession": "सक्रिय प्रवास · {{shortId}}",
     "archivedJourney": "संग्रहित प्रवास · {{shortId}}",
     "offlinePill": "ऑफलाइन · फक्त वाचनासाठी (503)",
-    "agePill": "अपडेट वय {{age}} मि.",
+    "agePill": "{{age}} मि. पूर्वी अपडेट",
     "eyebrowOfflineWithTrip": "{{label}} · ऑफलाइन फक्त वाचनासाठी (शेवटचे मूल्यमापन जतन केले आहे)",
     "eyebrowOfflineNoTrip": "बॅकएंड ऑफलाइन (503) · फक्त डेमो पूर्वावलोकन",
     "eyebrowActive": "{{label}} · पुनर्संचयित बॅकएंड सत्र",
     "eyebrowArchived": "{{label}} · मुदत संपलेला प्रवास (देखरेख बंद)",
     "eyebrowStatic": "{{label}} · स्थिर डेमो पूर्वावलोकन (सक्रिय प्रवास नाही)",
-    "summarySentence": "{{leg1Line}} गाडीला धुक्यामुळे अंदाजे +{{delay}} मिनिटे उशीर आहे आणि ट्रॅकिंग अपडेट {{age}} मिनिटे जुना आहे; {{leg2Line}} सुटण्यापूर्वी वाईट परिस्थितीत {{worstCase}} मिनिटे शिल्लक राहतात.",
-    "transferNeeded": "आवश्यक बदल वेळ",
+    "summarySentence": "तुमची गाडी {{arrival}} वाजता पोहोचेल. पुढची गाडी {{departure}} वाजता सुटेल. गाडी बदलण्यासाठी {{needed}} मिनिटे लागतात, त्यामुळे सुमारे {{spare}} मिनिटे शिल्लक आहेत. डेटा {{age}} मिनिटे जुना आहे, त्यामुळे हे बदलू शकते.",
+    "transferNeeded": "गाडी बदलण्याचा वेळ",
     "minutesValue": "{{value}} मि.",
-    "transferSub": "{{userBuffer}} मि. + {{platformBuffer}} मि. ({{relation}})",
-    "nominalSlack": "सामान्य अतिरिक्त वेळ",
+    "transferSub": "{{userBuffer}} तुमच्यासाठी + {{platformBuffer}} {{relation}}",
+    "nominalSlack": "अतिरिक्त वेळ",
     "depAt": "प्रस्थान {{time}}",
-    "worstCaseSlack": "वाईट परिस्थितीतील वेळ",
-    "uncertaintyBand": "±{{uncertainty}} मिनिटे मर्यादा",
-    "ctaSimulate": "विलंब व जोखीम सिम्युलेशन →",
+    "worstCaseSlack": "उशीर वाढल्यास",
+    "uncertaintyBand": "±{{uncertainty}} मि. बदलू शकते",
+    "ctaSimulate": "उशीर तपासून पहा →",
     "ctaCustomize": "मार्ग बदला",
-    "ctaMethodology": "अनिश्चितता कशी मोजतात ↓",
-    "staleTelemetry": "जुना अपडेट",
-    "freshTelemetry": "ताजा अपडेट",
+    "ctaMethodology": "हे कसे मोजतात ↓",
+    "staleTelemetry": "डेटा जुना आहे",
+    "freshTelemetry": "डेटा ताजा आहे",
     "ageOld": "{{age}} मि. जुना",
-    "worstCaseFigure": "वाईट परिस्थिती: {{value}} मि.",
+    "worstCaseFigure": "उशीर वाढल्यास {{value}} मि.",
     "bestCaseMeta": "सर्वोत्तम परिस्थिती: +{{best}} मि.",
-    "uncertaintyMeta": "अनिश्चितता: ±{{uncertainty}} मि."
+    "uncertaintyMeta": "सुमारे {{uncertainty}} मि. बदलू शकते"
   },
   "fallback": {
-    "kicker": "पुढील उपलब्ध गाडी · {{mode}}",
-    "recommendedKicker": "सुचवलेली पर्यायी गाडी · {{mode}}",
-    "tentativeBadge": "तात्पुरता · जुना अपडेट",
+    "kicker": "पर्यायी गाडी · {{mode}}",
+    "recommendedKicker": "पर्यायी गाडी · {{mode}}",
+    "tentativeBadge": "खात्री नाही · डेटा जुना",
     "figure": "{{serviceId}} · +{{slack}} मि. अतिरिक्त वेळ",
     "destinationTransfer": "गंतव्य · बदल",
     "destinationDetail": "{{destination}} (प्लॅटफॉर्म {{platform}}) · {{transfer}} मि. आवश्यक",
     "tbd": "निश्चित नाही",
     "reasonFresh": "{{slack}} मिनिटे सामान्य अतिरिक्त वेळेसह पुढील उपलब्ध गाडी ({{transfer}} मिनिटे बदल वेळ आवश्यक).",
     "reasonTentative": "पुढील उपलब्ध गाडी ({{slack}} मिनिटे सामान्य अतिरिक्त वेळ, ±{{uncertainty}} मिनिटे अनिश्चिततेमुळे तात्पुरता).",
-    "warningHero": "जुन्या डेटामुळे हा पर्याय फक्त तात्पुरता आहे: अनिश्चितता अतिरिक्त वेळेपेक्षा जास्त आहे, खात्रीशीर समजू नका.",
-    "warningBand": "जुन्या डेटामुळे हा पर्याय फक्त तात्पुरता आहे: विसंबून राहण्यापूर्वी स्थानकावरील फलक तपासा.",
+    "warningHero": "रेल्वे डेटा जुना आहे, त्यामुळे ही पर्यायी गाडी खात्रीशीर नाही.",
+    "warningBand": "रेल्वे डेटा जुना आहे, विसंबण्यापूर्वी स्थानकावरील फलक पहा.",
     "noneTitle": "पुढील उपलब्ध गाडी नाही",
-    "noneBody": "{{origin}} → {{destination}} मार्गासाठी DEMO_SIMULATED वेळापत्रकात अंदाजित आगमन व बदल वेळेनंतर कोणतीही गाडी नाही; Fog Mode काल्पनिक गाड्या तयार करत नाही.",
+    "noneBody": "{{origin}} → {{destination}} मार्गावर या डेमो वेळापत्रकात वेळेत सुटणारी पुढची गाडी नाही. Fog Mode काल्पनिक गाड्या बनवत नाही.",
     "noneBandTitle": "पर्यायी गाडी उपलब्ध नाही",
-    "noneBandBody": "{{origin}} → {{destination}} मार्गासाठी DEMO_SIMULATED वेळापत्रकात अंदाजित आगमन व बदल वेळेनंतर पुढील गाडी नाही.",
+    "noneBandBody": "{{origin}} → {{destination}} मार्गावर या डेमो वेळापत्रकात वेळेत सुटणारी पुढची गाडी नाही.",
     "bandPlatform": "(प्लॅटफॉर्म {{platform}})",
-    "bandSlack": "+{{slack}} मि. अतिरिक्त वेळ"
+    "bandSlack": "+{{slack}} मि. अतिरिक्त वेळ",
+    "takeBackupHint": "{{connectingTrain}} चुकली तर {{time}} वाजता {{backupTrain}} पकडा."
   },
   "tabs": {
     "sectionAria": "प्रवास तपशील, जोखीम सिम्युलेटर आणि अलर्ट इतिहास",
-    "transfer": "बदल व स्पष्टीकरण",
-    "alerts": "अलर्ट व सिम्युलेशन",
+    "transfer": "का व तपशील",
+    "alerts": "डेमो व अलर्ट",
     "specimen": "घटक नमुना"
   },
   "transfer": {
     "bar": "{{state}} · {{hub}} येथे दोन-गाडी बदल",
-    "barMeta": "{{mode}} · {{age}} मि. जुना",
+    "barMeta": "{{mode}} · {{age}} मि. पूर्वी अपडेट",
     "headingSafe": "सध्याच्या मर्यादांनुसार हे कनेक्शन सुरक्षित दिसत आहे.",
     "headingMissed": "हे कनेक्शन चुकली असे मानले जाते.",
     "headingAtRisk": "हे कनेक्शन धोक्यात का आहे (चुकू शकते).",
-    "body": "तुमची {{leg1Line}} ({{leg1Id}}) गाडी {{origin}} येथून +{{delay}} मिनिटे सिम्युलेटेड उशिराने {{predictedArrival}} वाजता {{hub}} येथे पोहोचेल. {{destination}} कडे जाणारी {{leg2Line}} ({{leg2Id}}) पकडण्यासाठी {{slack}} मिनिटे सामान्य अतिरिक्त वेळ आणि ±{{uncertainty}} मिनिटे अनिश्चिततेत वाईट परिस्थितीत {{worstCase}} मिनिटे शिल्लक राहतात.",
+    "body": "तुमची {{leg1Line}} ({{leg1Id}}) गाडी {{hub}} येथे {{predictedArrival}} वाजता पोहोचेल (सुमारे {{delay}} मि. उशीर). {{destination}} कडे जाणाऱ्या {{leg2Line}} ({{leg2Id}}) साठी बदलण्यास {{needed}} मि. लागतात. {{slack}} मि. अतिरिक्त वेळ मिळतो; उशीर वाढल्यास {{worstCase}} मि. (सुमारे {{uncertainty}} मि. बदलू शकते).",
     "leg1Tag": "पहिली गाडी · {{id}}",
-    "leg1Meta": "{{line}} · नियोजित {{sched}} · अंदाजित {{pred}} · प्लॅटफॉर्म {{platform}}",
+    "leg1Meta": "{{line}} · नियोजित {{sched}}, अपेक्षित {{pred}}, प्लॅटफॉर्म {{platform}}",
     "hubTag": "बदल स्थानक · {{hub}}",
     "hubMeta": "{{minutes}} मिनिटे आवश्यक ({{relation}} प्लॅटफॉर्म नियम)",
     "leg2Tag": "दुसरी गाडी · {{id}}",
-    "leg2Meta": "{{line}} · प्रस्थान {{dep}} · प्लॅटफॉर्म {{platform}}",
-    "ctaSimulator": "विलंब व अपडेट सिम्युलेशन →",
+    "leg2Meta": "{{line}} · प्रस्थान {{dep}}, प्लॅटफॉर्म {{platform}}",
+    "ctaSimulator": "उशीर तपासून पहा →",
     "ctaSpecimen": "UI घटक नमुना पहा"
   },
   "simulator": {
@@ -155,7 +156,7 @@
     "statusLocalConnected": "बॅकएंड जोडलेला आहे (/api)",
     "statusAwsDisconnected": "AWS बॅकएंड डिस्कनेक्ट झाला",
     "statusLocalDisconnected": "स्थानिक बॅकएंड :3001 आवश्यक",
-    "heading": "विलंब सिम्युलेट करा आणि डुप्लिकेट-मुक्त अलर्ट तपासा",
+    "heading": "उशीर तपासा आणि अलर्ट कसा बदलतो ते पहा",
     "presetLabel": "प्रीसेट परिस्थिती निवडा",
     "presets": {
       "safe-clear": "निरभ्र सकाळ (0 मि. उशीर · ताजा अपडेट)",
@@ -169,26 +170,26 @@
       "missed-heavy": "चुकली",
       "recover-safe": "पुन्हा सुरक्षित"
     },
-    "description": "प्रत्येक सिम्युलेशन {{endpoint}} वर वास्तविक विनंती पाठवते आणि बॅकएंड पडताळणीनंतरच स्थिती बदलते किंवा अलर्ट नोंदवते.",
-    "delayLabel": "पहिल्या गाडीचा उशीर (मिनिटे)",
-    "ageLabel": "ट्रॅकिंग अपडेटचे वय (मिनिटे)",
+    "description": "उशीर किंवा डेटाचे वय बदला आणि डेमो चालवून स्थिती बदलताना पहा.",
+    "delayLabel": "पहिल्या गाडीचा उशीर (मि.)",
+    "ageLabel": "रेल्वे डेटा किती जुना आहे (मि.)",
     "errorTitle": "सिम्युलेशन विनंती अयशस्वी",
     "errorRetry": "पुन्हा प्रयत्न करा",
     "monitorErrorTitle": "मॉनिटर तपासणी अयशस्वी",
     "monitorErrorRetry": "मॉनिटर पुन्हा चालवा",
     "runBusy": "बॅकएंडवर गणना सुरू…",
-    "runIdle": "बॅकएंड सिम्युलेशन चालवा",
+    "runIdle": "डेमो चालवा",
     "monitorBusy": "मॉनिटर सुरू आहे…",
-    "monitorIdle": "मॉनिटर तपासणी चालवा",
-    "customize": "प्रवास बदला",
+    "monitorIdle": "सर्व प्रवास आता तपासा",
+    "customize": "मार्ग बदला",
     "duplicateBadge": "डुप्लिकेट अलर्ट थांबवला",
     "monitorSummary": "मॉनिटरने {{evaluated}} प्रवास तपासले · {{transitions}} बदल · {{alerts}} अलर्ट नोंदवले ({{duplicates}} डुप्लिकेट थांबवले)",
     "delayInvalid": "सिम्युलेटेड उशीर 0 किंवा अधिक मिनिटे असावा.",
     "ageInvalid": "अपडेट वय 0 किंवा अधिक मिनिटे असावे."
   },
   "alerts": {
-    "logTitle": "स्थिती-बदल अलर्ट लॉग ({{count}})",
-    "emptyTitle": "सुरक्षित → धोक्यात · धोक्यात → चुकली · पुन्हा सुरक्षित",
+    "logTitle": "अलर्ट इतिहास ({{count}})",
+    "emptyTitle": "सुरक्षित ते धोक्यात, धोक्यातून चुकली, नंतर पुन्हा सुरक्षित",
     "emptyBody": "स्थिती बदल, रिकव्हरी अलर्ट आणि डुप्लिकेट अलर्ट प्रतिबंध पाहण्यासाठी डावीकडील सिम्युलेशन चालवा.",
     "keyLabel": "की: {{key}}",
     "transition": {
@@ -206,15 +207,15 @@
   },
   "transparency": {
     "kicker": "डेमो डेटा पारदर्शकता",
-    "heading": "निश्चित डेमो डेटावर आधारित — बनावट लाइव्ह फीड नाही.",
-    "body": "या पूर्वावलोकनातील प्रत्येक गाडी, आगमन वेळ, प्लॅटफॉर्म आणि पर्यायी सेवा {{mode}} चिन्हांकित आहे. बॅकएंड पडताळणीनंतरच जोखीम मूल्यमापन अद्ययावत होते."
+    "heading": "डेमो डेटा, थेट रेल्वे माहिती नाही.",
+    "body": "येथील प्रत्येक गाडी, वेळ, प्लॅटफॉर्म {{mode}} आहे. डेमो सेवेचा प्रतिसाद आल्यावरच स्थिती बदलते."
   },
   "feedback": {
     "loadingDefault": "सिम्युलेटेड कनेक्शन डेटा तपासत आहे...",
     "loadingRemote": "AWS बॅकएंडवरून सक्रिय प्रवास पुनर्संचयित करत आहे...",
     "loadingLocal": "स्थानिक बॅकएंडवरून सक्रिय प्रवास पुनर्संचयित करत आहे...",
     "retryDefault": "पुन्हा प्रयत्न करा",
-    "stale404Title": "जतन केलेला प्रवास काढला (404 TRIP_NOT_FOUND)",
+    "stale404Title": "जतन केलेला प्रवास सापडला नाही",
     "stale404RetryBusy": "नवीन प्रवास सुरू होत आहे…",
     "stale404Retry": "नवीन प्रवास सुरू करा",
     "offlineTitle": "बॅकएंड उपलब्ध नाही · फक्त वाचन मोड (503)",
@@ -226,12 +227,12 @@
     "genericErrorTitle": "बॅकएंड विनंती अयशस्वी ({{status}} {{code}})",
     "genericErrorWithTrip": "{{message}} प्रवास {{shortId}} चे शेवटचे मूल्यमापन जतन केले आहे.",
     "emptyTitle": "बॅकएंडवर सक्रिय प्रवास नाहीत",
-    "emptyAws": "AWS बॅकएंडवर सध्या सक्रिय प्रवास नाहीत. तुम्ही सुरू करेपर्यंत DEMO_SIMULATED डेमो डेटा दिसेल.",
-    "emptyLocal": "स्थानिक बॅकएंडवर सध्या प्रवास नाहीत. तुम्ही सुरू करेपर्यंत DEMO_SIMULATED डेमो डेटा दिसेल.",
+    "emptyAws": "सध्या कोणताही सक्रिय प्रवास जतन केलेला नाही. तुम्ही प्रवास सुरू करेपर्यंत डेमो डेटा दिसतो.",
+    "emptyLocal": "सध्या कोणताही सक्रिय प्रवास जतन केलेला नाही. तुम्ही प्रवास सुरू करेपर्यंत डेमो डेटा दिसतो.",
     "emptyActionBusy": "प्रवास सुरू होत आहे…",
     "emptyAction": "डेमो प्रवास सुरू करा",
-    "availableTripsTitle_one": "बॅकएंडवर {{count}} प्रवास उपलब्ध आहे",
-    "availableTripsTitle_other": "बॅकएंडवर {{count}} प्रवास उपलब्ध आहेत",
+    "availableTripsTitle_one": "{{count}} जतन केलेला प्रवास उपलब्ध आहे",
+    "availableTripsTitle_other": "{{count}} जतन केलेले प्रवास उपलब्ध आहेत",
     "availableTripsBody": "मूल्यमापन आणि अलर्ट इतिहास पाहण्यासाठी विद्यमान प्रवास निवडा किंवा नवीन डेमो प्रवास सुरू करा.",
     "restoreTrip": "प्रवास उघडा ({{shortId}})",
     "archivedBadge": "संग्रहित · मुदत संपली",
@@ -254,7 +255,7 @@
     "INVALID_RESPONSE": "बॅकएंडने रिकामा किंवा अवैध JSON प्रतिसाद दिला.",
     "UNKNOWN_ERROR": "अनपेक्षित सत्र त्रुटी.",
     "HTTP_STATUS": "विनंती स्थिती {{status}} सह अयशस्वी झाली.",
-    "staleCleared": "जतन केलेला प्रवास \"{{tripId}}\" बॅकएंडवर सापडला नाही (404 TRIP_NOT_FOUND). जुना संदर्भ काढला आहे.",
+    "staleCleared": "जतन केलेला प्रवास \"{{tripId}}\" आता उपलब्ध नाही आणि तो काढून टाकला आहे.",
     "retryAction": "पुन्हा प्रयत्न करा",
     "retryRequest": "विनंती पुन्हा पाठवा",
     "startNewSession": "नवीन प्रवास सुरू करा"
@@ -263,12 +264,12 @@
     "close": "बंद करा",
     "closeAria": "मॉडेल बंद करा",
     "title": "दोन-गाडी प्रवास तयार करा किंवा बदला",
-    "subtitle": "POST /trips · DEMO_SIMULATED",
+    "subtitle": "डेमो डेटा, थेट रेल्वे माहिती नाही.",
     "presetsAria": "प्रीसेट परिस्थिती",
-    "presetsKicker": "डेमो परिस्थिती · DEMO_SIMULATED",
+    "presetsKicker": "नमुना प्रवास · डेमो डेटा",
     "resetToActive": "सक्रिय मार्गावर परत जा",
-    "presetLoadedHint": "DEMO_SIMULATED प्रीसेट लोड झाले: {{description}} प्रवास तयार करण्यापूर्वी कोणतेही क्षेत्र बदलू शकता.",
-    "presetDefaultHint": "डेमो डेटा भरण्यासाठी वरील DEMO_SIMULATED परिस्थिती निवडा किंवा खाली संपादित करा.",
+    "presetLoadedHint": "नमुना प्रवास लोड झाला: {{description}} जतन करण्यापूर्वी खालील तपशील बदलू शकता.",
+    "presetDefaultHint": "वरून नमुना प्रवास निवडा किंवा खाली तुमच्या गाड्या भरा.",
     "presetEmptyHint": "{{endpoint}} प्रतिसाद दिल्यावर प्रीसेट येथे दिसतील. खालील क्षेत्रे थेट {{target}} बॅकएंडसह कार्य करतात.",
     "targetAws": "AWS",
     "targetLocal": "स्थानिक",
@@ -333,7 +334,7 @@
   "scenarios": {
     "indian-corridor-demo": {
       "title": "भारतीय हिवाळी मार्ग (बेंगळुरू → म्हैसूर → मंगळुरू)",
-      "description": "कावेरी एक्सप्रेस → वेस्टर्न घाट्स एक्सप्रेस, म्हैसूर जंक्शन मार्गे (1 मि. जुन्या DEMO_SIMULATED डेटासह सुरक्षित सुरू)."
+      "description": "मैसूरु जंक्शनमार्गे कावेरी एक्सप्रेसपासून वेस्टर्न घाट्स एक्सप्रेस (डेमो डेटा, 1 मिनिट जुना)."
     },
     "clear-morning": {
       "title": "निरभ्र सकाळ",
@@ -366,7 +367,7 @@
     "retry": "पुन्हा प्रयत्न करा"
   },
   "methodology": {
-    "pill": "जोखीम मोजणी पद्धत",
+    "pill": "हे कसे काम करते",
     "heading": "Fog Mode कनेक्शन अनिश्चितता कशी मोजते",
     "summary": "निश्चित बदल गणित आणि स्पष्ट डेटा-जुनेपणा मर्यादा — जुन्या डेटाला खात्रीशीर मानत नाही.",
     "step1Kicker": "टप्पा 01",
@@ -379,7 +380,7 @@
     "step2Body": "अनिश्चितता ±2 मि. पासून सुरू होऊन प्रत्येक 3 मि. डेटा वयासाठी +1 मि. वाढते (कमाल ±17 मि.).",
     "step3Kicker": "टप्पा 03",
     "step3Title": "पुढील उपलब्ध गाडी",
-    "step3Body": "कनेक्शन कमी झाल्यावर किंवा चुकल्यावर Fog Mode DEMO_SIMULATED वेळापत्रकातून पुढील गाडी शोधते; काल्पनिक गाड्या तयार करत नाही."
+    "step3Body": "वेळ कमी पडल्यास किंवा गाडी चुकल्यास Fog Mode डेमो वेळापत्रकात पुढची गाडी शोधते. ते काल्पनिक गाड्या बनवत नाही."
   },
   "specimen": {
     "pill": "डिझाइन नमुना",

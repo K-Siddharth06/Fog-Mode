@@ -151,7 +151,7 @@ export function WinterLoader({
         <div className="fm-loader-brand">
           <FogModeLogo />
           <span className="fm-wordmark">Fog Mode</span>
-          <Badge tone="NEUTRAL" label="DEMO_SIMULATED" />
+          <Badge tone="NEUTRAL" label={t("risk.state.NEUTRAL")} />
         </div>
 
         {phase === "error" ? (

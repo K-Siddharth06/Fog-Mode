@@ -157,7 +157,9 @@ export function App(): React.JSX.Element {
                   <div className="fm-container fm-sky-band__inner">
                     <div className="fm-hero-lead">
                       <div className="fm-pill-row">
-                        <span className="fm-sky-pill">{ACTIVE_DATA_MODE}</span>
+                        <span className="fm-sky-pill" title={ACTIVE_DATA_MODE} data-mode={ACTIVE_DATA_MODE}>
+                          {t("risk.state.NEUTRAL")}
+                        </span>
                         <span className="fm-sky-pill fm-sky-pill--chai">
                           {t("methodology.pill")}
                         </span>
@@ -214,7 +216,7 @@ export function App(): React.JSX.Element {
                             as="h2"
                             kicker={t("methodology.step3Kicker")}
                             title={t("methodology.step3Title")}
-                            meta={<Badge tone="NEUTRAL" label={ACTIVE_DATA_MODE} />}
+                            meta={<Badge tone="NEUTRAL" label={t("risk.state.NEUTRAL")} />}
                           />
                           <Panel tone="icy">
                             <p className="fm-state-box__body">
