@@ -16,15 +16,10 @@ import {
 import { ConnectionPreview } from "./components/ConnectionPreview";
 import { DesignSpecimen } from "./components/DesignSpecimen";
 import { createTripSessionStore, useTripSession } from "./hooks/useTripSession";
+import { useI18n } from "./i18n";
 import { runViewTransition } from "./lib/motion";
 
 const ACTIVE_DATA_MODE: DataMode = "DEMO_SIMULATED";
-
-const NAV_ITEMS: readonly NavItem[] = [
-  { id: "preview", label: "Overview" },
-  { id: "specimen", label: "Specimen" },
-  { id: "methodology", label: "Methodology" }
-];
 
 const NAV_ORDER: Readonly<Record<string, number>> = {
   preview: 0,
@@ -52,6 +47,12 @@ export function App(): React.JSX.Element {
   );
   const [sessionStore] = useState(() => createTripSessionStore());
   const tripSession = useTripSession(sessionStore);
+  const { t } = useI18n();
+  const navItems: readonly NavItem[] = [
+    { id: "preview", label: t("nav.overview") },
+    { id: "specimen", label: t("nav.specimen") },
+    { id: "methodology", label: t("nav.methodology") }
+  ];
 
   useEffect(() => {
     void sessionStore.bootstrap();
@@ -113,7 +114,7 @@ export function App(): React.JSX.Element {
       <WinterLoader onComplete={handleLoaderComplete} />
 
       <AppShell
-        navItems={NAV_ITEMS}
+        navItems={navItems}
         activeNavId={activeNavId}
         onSelectNav={(id) => navigateTo(id, true)}
         dataMode={ACTIVE_DATA_MODE}
@@ -158,17 +159,16 @@ export function App(): React.JSX.Element {
                       <div className="fm-pill-row">
                         <span className="fm-sky-pill">{ACTIVE_DATA_MODE}</span>
                         <span className="fm-sky-pill fm-sky-pill--chai">
-                          RISK METHODOLOGY
+                          {t("methodology.pill")}
                         </span>
                       </div>
                       <div className="fm-headline-block">
                         <h1 className="fm-hero-display">
-                          How Fog Mode Quantifies Connection Uncertainty
+                          {t("methodology.heading")}
                         </h1>
                       </div>
                       <p className="fm-hero-summary">
-                        Deterministic transfer math paired with explicit staleness bounds—never
-                        pretending old observations are certain.
+                        {t("methodology.summary")}
                       </p>
                     </div>
                   </div>
@@ -182,14 +182,13 @@ export function App(): React.JSX.Element {
                         <Card tone="paper">
                           <SectionHeading
                             as="h2"
-                            kicker="Step 01"
-                            title="Platform Buffers"
-                            meta={<Badge tone="SAFE" label="3 / 8 / 10 MIN" />}
+                            kicker={t("methodology.step1Kicker")}
+                            title={t("methodology.step1Title")}
+                            meta={<Badge tone="SAFE" label={t("methodology.step1Badge")} />}
                           />
                           <Panel tone="icy">
                             <p className="fm-state-box__body tabular-nums">
-                              Same platform adds 3 min; different platforms add 8 min;
-                              unknown platforms add 10 min on top of your personal buffer.
+                              {t("methodology.step1Body")}
                             </p>
                           </Panel>
                         </Card>
@@ -198,15 +197,13 @@ export function App(): React.JSX.Element {
                         <Card tone="paper">
                           <SectionHeading
                             as="h2"
-                            kicker="Step 02"
-                            title="Telemetry Staleness"
-                            meta={<Badge tone="AT_RISK" label="±2 TO ±17 MIN" />}
+                            kicker={t("methodology.step2Kicker")}
+                            title={t("methodology.step2Title")}
+                            meta={<Badge tone="AT_RISK" label={t("methodology.step2Badge")} />}
                           />
                           <Panel tone="icy">
                             <p className="fm-state-box__body tabular-nums">
-                              Uncertainty starts at ±2 min and grows by +1 min per 3 min of
-                              telemetry age (capped at ±17 min) so old data flags AT_RISK
-                              rather than false certainty.
+                              {t("methodology.step2Body")}
                             </p>
                           </Panel>
                         </Card>
@@ -215,15 +212,13 @@ export function App(): React.JSX.Element {
                         <Card tone="paper">
                           <SectionHeading
                             as="h2"
-                            kicker="Step 03"
-                            title="Fallback Services"
+                            kicker={t("methodology.step3Kicker")}
+                            title={t("methodology.step3Title")}
                             meta={<Badge tone="NEUTRAL" label={ACTIVE_DATA_MODE} />}
                           />
                           <Panel tone="icy">
                             <p className="fm-state-box__body">
-                              When connections narrow or fail, Fog Mode scans the
-                              DEMO_SIMULATED timetable fixture for the earliest feasible
-                              service without inventing trains.
+                              {t("methodology.step3Body")}
                             </p>
                           </Panel>
                         </Card>

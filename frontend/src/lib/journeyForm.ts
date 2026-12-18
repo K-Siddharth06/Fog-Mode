@@ -4,6 +4,7 @@ import type {
   PlatformRelation,
   ScenarioPreset
 } from "@fog-mode/shared";
+import { t } from "../i18n";
 
 const ISO_TZ_REGEX =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|([+-])(\d{2}):(\d{2}))$/;
@@ -164,62 +165,59 @@ export function validateJourneyForm(values: JourneyFormValues): JourneyFormError
   const errors: JourneyFormErrors = {};
 
   if (values.leg1Origin.trim().length === 0) {
-    errors.leg1Origin = "Leg 1 origin station is required.";
+    errors.leg1Origin = t("validation.leg1OriginRequired");
   }
   if (values.leg1Destination.trim().length === 0) {
-    errors.leg1Destination = "Leg 1 transfer station is required.";
+    errors.leg1Destination = t("validation.leg1DestinationRequired");
   }
   if (values.leg1ServiceId.trim().length === 0) {
-    errors.leg1ServiceId = "Leg 1 service ID is required.";
+    errors.leg1ServiceId = t("validation.leg1ServiceIdRequired");
   }
   if (values.leg1LineName.trim().length === 0) {
-    errors.leg1LineName = "Leg 1 train or line name is required.";
+    errors.leg1LineName = t("validation.leg1LineNameRequired");
   }
 
   if (values.leg2Origin.trim().length === 0) {
-    errors.leg2Origin = "Leg 2 transfer station is required.";
+    errors.leg2Origin = t("validation.leg2OriginRequired");
   } else if (
     values.leg1Destination.trim().length > 0 &&
     values.leg1Destination.trim().toLowerCase() !== values.leg2Origin.trim().toLowerCase()
   ) {
-    errors.leg2Origin = "Leg 2 transfer station must match Leg 1 arrival station.";
+    errors.leg2Origin = t("validation.leg2OriginMismatch");
   }
 
   if (values.leg2Destination.trim().length === 0) {
-    errors.leg2Destination = "Destination station is required.";
+    errors.leg2Destination = t("validation.leg2DestinationRequired");
   }
   if (values.leg2ServiceId.trim().length === 0) {
-    errors.leg2ServiceId = "Leg 2 service ID is required.";
+    errors.leg2ServiceId = t("validation.leg2ServiceIdRequired");
   }
   if (values.leg2LineName.trim().length === 0) {
-    errors.leg2LineName = "Leg 2 train or line name is required.";
+    errors.leg2LineName = t("validation.leg2LineNameRequired");
   }
 
   const arrival1Ms = parseTimezoneIsoMs(values.leg1ScheduledTime);
   if (arrival1Ms === null) {
-    errors.leg1ScheduledTime =
-      "Use a valid timezone-aware ISO-8601 timestamp (e.g. 2026-12-17T06:30:00+05:30 or Z).";
+    errors.leg1ScheduledTime = t("validation.leg1TimeInvalid");
   }
 
   const departure2Ms = parseTimezoneIsoMs(values.leg2ScheduledTime);
   if (departure2Ms === null) {
-    errors.leg2ScheduledTime =
-      "Use a valid timezone-aware ISO-8601 timestamp (e.g. 2026-12-17T06:51:00+05:30 or Z).";
+    errors.leg2ScheduledTime = t("validation.leg2TimeInvalid");
   } else if (arrival1Ms !== null && departure2Ms <= arrival1Ms) {
-    errors.leg2ScheduledTime =
-      "Leg 2 scheduled departure must be strictly after Leg 1 arrival.";
+    errors.leg2ScheduledTime = t("validation.leg2TimeOrder");
   }
 
   const delayTrimmed = values.leg1EstimatedDelayMin.trim();
   const delayNum = Number(delayTrimmed);
   if (delayTrimmed.length === 0 || !Number.isFinite(delayNum) || delayNum < 0) {
-    errors.leg1EstimatedDelayMin = "Estimated delay must be 0 or more minutes.";
+    errors.leg1EstimatedDelayMin = t("validation.delayInvalid");
   }
 
   const bufferTrimmed = values.userBufferMin.trim();
   const bufferNum = Number(bufferTrimmed);
   if (bufferTrimmed.length === 0 || !Number.isFinite(bufferNum) || bufferNum < 0) {
-    errors.userBufferMin = "Transfer buffer must be 0 or more minutes.";
+    errors.userBufferMin = t("validation.bufferInvalid");
   }
 
   if (
@@ -227,35 +225,30 @@ export function validateJourneyForm(values: JourneyFormValues): JourneyFormError
     values.platformRelation !== "different" &&
     values.platformRelation !== "unknown"
   ) {
-    errors.platformRelation = "Select same, different, or unknown platform relationship.";
+    errors.platformRelation = t("validation.platformRelationInvalid");
   } else {
     const p1 = values.leg1Platform.trim();
     const p2 = values.leg2Platform.trim();
     if (values.platformRelation === "same") {
       if (!p1 || !p2) {
-        errors.platformRelation =
-          "Enter matching Leg 1 and Leg 2 platforms for same-platform transfers.";
+        errors.platformRelation = t("validation.platformSameRequired");
       } else if (p1.toLowerCase() !== p2.toLowerCase()) {
-        errors.platformRelation =
-          "Leg 1 and Leg 2 platforms must match when Same Platform is selected.";
+        errors.platformRelation = t("validation.platformSameMismatch");
       }
     } else if (values.platformRelation === "different") {
       if (!p1 || !p2) {
-        errors.platformRelation =
-          "Enter both Leg 1 and Leg 2 platforms for different-platform transfers.";
+        errors.platformRelation = t("validation.platformDiffRequired");
       } else if (p1.toLowerCase() === p2.toLowerCase()) {
-        errors.platformRelation =
-          "Leg 1 and Leg 2 platforms must differ when Different Platforms is selected.";
+        errors.platformRelation = t("validation.platformDiffMismatch");
       }
     } else if (p1.length > 0 && p2.length > 0) {
-      errors.platformRelation =
-        "Clear at least one platform when Unknown Platform is selected.";
+      errors.platformRelation = t("validation.platformUnknownClear");
     }
   }
 
   const emailTrimmed = values.alertEmail.trim();
   if (emailTrimmed.length > 0 && !EMAIL_REGEX.test(emailTrimmed)) {
-    errors.alertEmail = "Enter a valid alert email address or leave blank.";
+    errors.alertEmail = t("validation.emailInvalid");
   }
 
   return errors;

@@ -7,6 +7,7 @@ import {
   type ReactNode
 } from "react";
 import type { DataMode } from "@fog-mode/shared";
+import { useI18n } from "../i18n";
 import { getPrefersReducedMotion } from "../lib/motion";
 import { Button } from "./Button";
 import { FogModeLogo } from "./FogModeLogo";
@@ -44,6 +45,7 @@ export function AppShell({
   const navId = useId();
   const navListRef = useRef<HTMLUListElement | null>(null);
   const mobileWrapRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useI18n();
 
   const handleNavClick = (id: string) => {
     onSelectNav(id);
@@ -125,7 +127,7 @@ export function AppShell({
       <WinterCursor />
 
       <a className="fm-skip-link" href="#main-content">
-        Skip to main content
+        {t("nav.skipToMain")}
       </a>
 
       <header
@@ -135,26 +137,26 @@ export function AppShell({
         <div className="fm-masthead-inner" ref={mobileWrapRef}>
           <div className="fm-masthead-row">
             <div className="fm-brand-group">
-              <div className="fm-brand" aria-label="Fog Mode primary brand">
+              <div className="fm-brand" aria-label={t("brand.primaryAria")}>
                 <FogModeLogo size={30} className="fm-brand__logo" />
                 <div className="fm-brand__titles">
                   <span className="fm-wordmark">Fog Mode</span>
                 </div>
               </div>
 
-              <div className="fm-partner-lockup" aria-label="Event partner branding">
+              <div className="fm-partner-lockup" aria-label={t("brand.partnerAria")}>
                 <img
                   src="/branding/wemakedevs-logo.png"
-                  alt="WeMakeDevs partner logo for AWS Winter Hacks"
+                  alt={t("brand.partnerAlt")}
                   className="fm-partner-logo"
                 />
-                <span className="fm-partner-label">Built for Winter Hacks</span>
+                <span className="fm-partner-label">{t("brand.partnerLabel")}</span>
               </div>
 
               <nav
                 id={navId}
                 className="fm-nav"
-                aria-label="Primary"
+                aria-label={t("nav.primaryAria")}
                 data-open={mobileMenuOpen ? "true" : "false"}
               >
                 <div className="fm-nav-track">
@@ -200,17 +202,17 @@ export function AppShell({
                 className="fm-header-cta"
                 onClick={() => handleNavClick("specimen")}
               >
-                Design Specimen
+                {t("nav.designSpecimen")}
               </Button>
               <button
                 type="button"
                 className="fm-menu-toggle"
                 aria-expanded={mobileMenuOpen}
                 aria-controls={navId}
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={mobileMenuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                 onClick={() => setMobileMenuOpen((open) => !open)}
               >
-                <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
+                <span>{mobileMenuOpen ? t("nav.close") : t("nav.menu")}</span>
               </button>
             </div>
           </div>
@@ -224,10 +226,10 @@ export function AppShell({
       <footer className="fm-footer">
         <div className="fm-footer-inner">
           <span>
-            Fog Mode · Two-Train Connection Risk Assistant · Built for WeMakeDevs × AWS Winter Hacks
+            {t("brand.footerLine")}
           </span>
           <span className="tabular-nums">
-            DATA MODE: {dataMode} · Illustrative demo fixtures only
+            {t("brand.footerDataMode", { mode: dataMode })}
           </span>
         </div>
       </footer>

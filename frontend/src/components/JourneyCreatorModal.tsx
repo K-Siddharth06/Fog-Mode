@@ -5,6 +5,8 @@ import type {
   PlatformRelation,
   ScenarioPreset
 } from "@fog-mode/shared";
+import { useI18n } from "../i18n";
+import { localizeApiErrorMessage, localizeScenario } from "../i18n/backendText";
 import { getApiConfiguration } from "../lib/fogModeApi";
 import {
   buildCreateTripPayload,
@@ -47,6 +49,7 @@ export function JourneyCreatorModal({
   onSubmitPayload
 }: JourneyCreatorModalProps): React.JSX.Element {
   const apiConfig = getApiConfiguration();
+  const { locale, t } = useI18n();
   const resolveDefaultJourney = () =>
     hasActiveTrip ? activeJourney : createRelativeDemoJourney().journey;
 
@@ -158,72 +161,81 @@ export function JourneyCreatorModal({
   };
 
   const errProp = (msg: string | undefined) => (msg ? { error: msg } : {});
+  const localizedSelectedScenario = selectedScenario
+    ? localizeScenario(selectedScenario, locale)
+    : undefined;
 
   return (
     <Modal
       open={open}
-      title="Create or Customize Two-Train Journey"
-      subtitle="POST /trips · DEMO_SIMULATED"
+      title={t("modal.title")}
+      subtitle={t("modal.subtitle")}
       onClose={onClose}
     >
       <form noValidate onSubmit={(e) => void handleSubmit(e)} className="fm-stack fm-stack--compact">
         {/* Scenario presets from GET /api/scenarios */}
-        <section className="fm-form-section" aria-label="Scenario presets">
+        <section className="fm-form-section" aria-label={t("modal.presetsAria")}>
           <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-            <span className="fm-section-kicker">Scenario Presets · DEMO_SIMULATED</span>
+            <span className="fm-section-kicker">{t("modal.presetsKicker")}</span>
             <button
               type="button"
               className="fm-text-action"
               onClick={handleResetCustom}
             >
-              Reset to active route
+              {t("modal.resetToActive")}
             </button>
           </div>
           {allScenarios.length > 0 ? (
             <>
               <div className="fm-preset-grid">
-                {allScenarios.map((scenario) => (
-                  <button
-                    key={scenario.id}
-                    type="button"
-                    className="fm-preset-chip"
-                    aria-pressed={values.selectedPresetId === scenario.id}
-                    onClick={() => handleSelectScenario(scenario)}
-                  >
-                    <span>{scenario.title}</span>
-                    <Badge tone={scenario.expectedState} label={scenario.expectedState} />
-                  </button>
-                ))}
+                {allScenarios.map((scenario) => {
+                  const localized = localizeScenario(scenario, locale);
+                  return (
+                    <button
+                      key={scenario.id}
+                      type="button"
+                      className="fm-preset-chip"
+                      aria-pressed={values.selectedPresetId === scenario.id}
+                      onClick={() => handleSelectScenario(scenario)}
+                    >
+                      <span>{localized.title}</span>
+                      <Badge tone={scenario.expectedState} label={t(`risk.state.${scenario.expectedState}` as const)} />
+                    </button>
+                  );
+                })}
               </div>
-              {selectedScenario ? (
+              {localizedSelectedScenario ? (
                 <p className="fm-field__hint">
-                  Loaded DEMO_SIMULATED preset: {selectedScenario.description} You can edit any field below before creating the trip.
+                  {t("modal.presetLoadedHint", { description: localizedSelectedScenario.description })}
                 </p>
               ) : (
                 <p className="fm-field__hint">
-                  Select a DEMO_SIMULATED scenario above to pre-fill historical fixtures, or edit the current-relative custom fields below.
+                  {t("modal.presetDefaultHint")}
                 </p>
               )}
             </>
           ) : (
             <p className="fm-field__hint">
-              Scenario presets will appear here when `{apiConfig.isRemote ? "GET /scenarios" : "/api/scenarios"}` responds. Custom fields below work directly with the {apiConfig.isRemote ? "AWS" : "local"} backend.
+              {t("modal.presetEmptyHint", {
+                endpoint: apiConfig.isRemote ? "GET /scenarios" : "/api/scenarios",
+                target: apiConfig.isRemote ? t("modal.targetAws") : t("modal.targetLocal")
+              })}
             </p>
           )}
         </section>
 
         {/* Leg 1: Incoming train */}
-        <section className="fm-form-section" aria-label="Leg 1 incoming train">
-          <span className="fm-section-kicker">Leg 1 · Incoming Train</span>
+        <section className="fm-form-section" aria-label={t("modal.leg1Aria")}>
+          <span className="fm-section-kicker">{t("modal.leg1Kicker")}</span>
           <div className="fm-sim-grid">
             <Input
-              label="Leg 1 Origin Station"
+              label={t("modal.leg1Origin")}
               value={values.leg1Origin}
               {...errProp(errors.leg1Origin)}
               onChange={(e) => updateField("leg1Origin", e.target.value)}
             />
             <Input
-              label="Transfer Station (Leg 1 Arrival)"
+              label={t("modal.leg1Destination")}
               value={values.leg1Destination}
               {...errProp(errors.leg1Destination)}
               onChange={(e) => updateField("leg1Destination", e.target.value)}
@@ -231,28 +243,28 @@ export function JourneyCreatorModal({
           </div>
           <div className="fm-sim-grid">
             <Input
-              label="Leg 1 Service ID"
+              label={t("modal.leg1ServiceId")}
               value={values.leg1ServiceId}
               {...errProp(errors.leg1ServiceId)}
               onChange={(e) => updateField("leg1ServiceId", e.target.value)}
             />
             <Input
-              label="Leg 1 Train / Line Name"
+              label={t("modal.leg1LineName")}
               value={values.leg1LineName}
               {...errProp(errors.leg1LineName)}
               onChange={(e) => updateField("leg1LineName", e.target.value)}
             />
           </div>
           <Input
-            label="Leg 1 Scheduled Arrival (ISO-8601 w/ TZ)"
+            label={t("modal.leg1ScheduledTime")}
             value={values.leg1ScheduledTime}
-            hint="Timezone offset required, e.g. 2026-12-17T06:30:00+05:30 or 2026-12-17T08:30:00Z"
+            hint={t("modal.leg1ScheduledHint")}
             {...errProp(errors.leg1ScheduledTime)}
             onChange={(e) => updateField("leg1ScheduledTime", e.target.value)}
           />
           <div className="fm-sim-grid">
             <Input
-              label="Leg 1 Estimated Delay (min)"
+              label={t("modal.leg1Delay")}
               type="number"
               min={0}
               value={values.leg1EstimatedDelayMin}
@@ -260,9 +272,9 @@ export function JourneyCreatorModal({
               onChange={(e) => updateField("leg1EstimatedDelayMin", e.target.value)}
             />
             <Input
-              label="Leg 1 Platform (optional)"
+              label={t("modal.leg1Platform")}
               value={values.leg1Platform}
-              placeholder="e.g. 2"
+              placeholder={t("modal.leg1PlatformPlaceholder")}
               {...errProp(errors.leg1Platform)}
               onChange={(e) => updateField("leg1Platform", e.target.value)}
             />
@@ -270,17 +282,17 @@ export function JourneyCreatorModal({
         </section>
 
         {/* Leg 2: Connecting train */}
-        <section className="fm-form-section" aria-label="Leg 2 connecting train">
-          <span className="fm-section-kicker">Leg 2 · Connecting Train</span>
+        <section className="fm-form-section" aria-label={t("modal.leg2Aria")}>
+          <span className="fm-section-kicker">{t("modal.leg2Kicker")}</span>
           <div className="fm-sim-grid">
             <Input
-              label="Transfer Station (Leg 2 Departure)"
+              label={t("modal.leg2Origin")}
               value={values.leg2Origin}
               {...errProp(errors.leg2Origin)}
               onChange={(e) => updateField("leg2Origin", e.target.value)}
             />
             <Input
-              label="Destination Station"
+              label={t("modal.leg2Destination")}
               value={values.leg2Destination}
               {...errProp(errors.leg2Destination)}
               onChange={(e) => updateField("leg2Destination", e.target.value)}
@@ -288,13 +300,13 @@ export function JourneyCreatorModal({
           </div>
           <div className="fm-sim-grid">
             <Input
-              label="Leg 2 Service ID"
+              label={t("modal.leg2ServiceId")}
               value={values.leg2ServiceId}
               {...errProp(errors.leg2ServiceId)}
               onChange={(e) => updateField("leg2ServiceId", e.target.value)}
             />
             <Input
-              label="Leg 2 Train / Line Name"
+              label={t("modal.leg2LineName")}
               value={values.leg2LineName}
               {...errProp(errors.leg2LineName)}
               onChange={(e) => updateField("leg2LineName", e.target.value)}
@@ -302,15 +314,15 @@ export function JourneyCreatorModal({
           </div>
           <div className="fm-sim-grid">
             <Input
-              label="Leg 2 Scheduled Departure (ISO-8601 w/ TZ)"
+              label={t("modal.leg2ScheduledTime")}
               value={values.leg2ScheduledTime}
               {...errProp(errors.leg2ScheduledTime)}
               onChange={(e) => updateField("leg2ScheduledTime", e.target.value)}
             />
             <Input
-              label="Leg 2 Platform (optional)"
+              label={t("modal.leg2Platform")}
               value={values.leg2Platform}
-              placeholder="e.g. 4"
+              placeholder={t("modal.leg2PlatformPlaceholder")}
               {...errProp(errors.leg2Platform)}
               onChange={(e) => updateField("leg2Platform", e.target.value)}
             />
@@ -318,11 +330,11 @@ export function JourneyCreatorModal({
         </section>
 
         {/* Journey settings */}
-        <section className="fm-form-section" aria-label="Journey settings">
-          <span className="fm-section-kicker">Transfer &amp; Alert Settings</span>
+        <section className="fm-form-section" aria-label={t("modal.settingsAria")}>
+          <span className="fm-section-kicker">{t("modal.settingsKicker")}</span>
           <div className="fm-sim-grid">
             <Input
-              label="Personal Buffer (min)"
+              label={t("modal.userBuffer")}
               type="number"
               min={0}
               value={values.userBufferMin}
@@ -330,25 +342,25 @@ export function JourneyCreatorModal({
               onChange={(e) => updateField("userBufferMin", e.target.value)}
             />
             <Select
-              label="Platform Relationship"
+              label={t("modal.platformRelation")}
               value={values.platformRelation}
               {...errProp(errors.platformRelation)}
               onChange={(e) =>
                 updateField("platformRelation", e.target.value as PlatformRelation)
               }
               options={[
-                { value: "same", label: "Same platform (+3m)" },
-                { value: "different", label: "Different platforms (+8m)" },
-                { value: "unknown", label: "Unknown (+10m)" }
+                { value: "same", label: t("modal.platformSameOption") },
+                { value: "different", label: t("modal.platformDifferentOption") },
+                { value: "unknown", label: t("modal.platformUnknownOption") }
               ]}
             />
           </div>
           <Input
-            label="Alert Email (optional)"
+            label={t("modal.alertEmail")}
             type="email"
-            placeholder="traveller@fogmode.demo"
+            placeholder={t("modal.alertEmailPlaceholder")}
             value={values.alertEmail}
-            hint="Optional — alerts are always logged locally in Stage C without live email delivery."
+            hint={t("modal.alertEmailHint")}
             {...errProp(errors.alertEmail)}
             onChange={(e) => updateField("alertEmail", e.target.value)}
           />
@@ -356,17 +368,17 @@ export function JourneyCreatorModal({
 
         {serverError ? (
           <ErrorState
-            title="Trip creation failed"
-            message={serverError}
+            title={t("modal.createFailedTitle")}
+            message={localizeApiErrorMessage("INTERNAL_ERROR", serverError, locale)}
           />
         ) : null}
 
         <div className="fm-inline-cluster" style={{ justifyContent: "flex-end" }}>
           <Button variant="secondary" size="sm" onClick={onClose}>
-            Cancel
+            {t("modal.cancel")}
           </Button>
           <Button type="submit" variant="primary" size="sm" loading={creating}>
-            {creating ? "Creating trip…" : "Create Tracked Trip"}
+            {creating ? t("modal.creating") : t("modal.createSubmit")}
           </Button>
         </div>
       </form>
