@@ -19,7 +19,9 @@ Every feed-backed response includes a `dataSource` block:
 
 - `mode` MUST be `"DEMO_SIMULATED"` whenever simulated feeds or fixtures are used.
 
-## Implemented Backend Endpoints (Milestone 3)
+## Implemented Backend Endpoints
+
+All routes listed below are implemented in `backend/src/handlers/httpRouter.ts` and served by both `localServer.ts` and the API Gateway HTTP API Lambda (`apiLambda.ts`).
 
 ### `GET /health`
 Returns service health (`status: "ok"`), active data mode (`DEMO_SIMULATED`), and ISO timestamp.
@@ -46,11 +48,14 @@ Applies a simulated delay (and optional `feedAgeMin` or `lastUpdateAt`) to the s
 - **Response:** `SimulateTripResponse` (`trip`, `alertEmitted`, `deduplicated`, `dataSource`)
 
 ### `POST /monitor/run`
-Executes the monitor handler across all active trips, recalculating risk and recording any new state-transition alerts idempotently (`200 OK`, `MonitorRunResult`).
+Executes the monitor handler across all active trips, recalculating risk and recording any new state-transition alerts idempotently (`200 OK`, `MonitorRunResult`). Reports worst-case `dataSource` freshness (oldest `lastUpdateAt`, `isStale: true` if any evaluated trip is stale).
+
+- **Cooldown:** Returns the cached previous `MonitorRunResult` when called again within `MONITOR_RUN_COOLDOWN_SECONDS` (default `10`; `0` disables caching) per warm container.
+- **Public toggle:** When `ENABLE_PUBLIC_MONITOR_RUN` is `"false"`, returns `404 NOT_FOUND`. Production deployments should set this to `"false"` and rely on the EventBridge schedule only.
 
 ## Error Format
 
-All errors return consistent JSON (`ApiErrorResponse`) with appropriate HTTP status codes (`400`, `404`, `405`, `500`):
+All errors return consistent JSON (`ApiErrorResponse`) with appropriate HTTP status codes (`400`, `404`, `405`, `409`, `413`, `500`), including `409 CONCURRENT_MODIFICATION` when optimistic concurrency (`stateEpoch` / `updatedAt`) rejects a stale save (no alert is emitted when a save fails with a concurrency conflict):
 
 ```json
 {

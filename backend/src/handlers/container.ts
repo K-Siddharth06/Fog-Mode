@@ -2,9 +2,11 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { SNSClient } from "@aws-sdk/client-sns";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { DEMO_TIMETABLE } from "../data/timetable.js";
+import type { FeedProvider } from "../providers/feedProvider.js";
+import { LiveFeedProvider, type LiveDelayFetcher } from "../providers/liveFeedProvider.js";
 import { LocalNotificationAdapter } from "../providers/localNotificationAdapter.js";
 import type { NotificationAdapter } from "../providers/notificationAdapter.js";
-import { RailKitFeedProvider } from "../providers/railKitFeedProvider.js";
+import { SimulatedFeedProvider } from "../providers/simulatedFeed.js";
 import { SnsNotificationAdapter } from "../providers/snsNotificationAdapter.js";
 import { DynamoDbAlertRepository } from "../repositories/dynamoAlertRepository.js";
 import { DynamoDbTripRepository } from "../repositories/dynamoTripRepository.js";
@@ -18,6 +20,27 @@ export interface RuntimeContainerOptions {
   readonly clock?: () => Date;
   readonly dynamoClient?: Pick<DynamoDBDocumentClient, "send">;
   readonly snsClient?: Pick<SNSClient, "send">;
+  readonly liveFeedFetchDelay?: LiveDelayFetcher;
+  readonly liveFeedLabel?: string;
+}
+
+function resolveFeedProvider(
+  env: NodeJS.ProcessEnv,
+  options: RuntimeContainerOptions
+): FeedProvider {
+  const feedBackend = env.FEED_BACKEND?.trim().toLowerCase() ?? "simulated";
+  if (feedBackend === "live") {
+    if (typeof options.liveFeedFetchDelay !== "function") {
+      throw new Error(
+        "FEED_BACKEND=live requires a liveFeedFetchDelay function to be injected via RuntimeContainerOptions."
+      );
+    }
+    return new LiveFeedProvider({
+      fetchDelay: options.liveFeedFetchDelay,
+      ...(options.liveFeedLabel !== undefined ? { label: options.liveFeedLabel } : {})
+    });
+  }
+  return new SimulatedFeedProvider();
 }
 
 function isCloudModeRequired(env: NodeJS.ProcessEnv): boolean {
@@ -50,7 +73,31 @@ export function createRuntimeContainer(
   const clock = options.clock ?? (() => new Date());
 
   if (!isCloudModeRequired(env)) {
-    return createBackendContainer(clock);
+    const localContainer = createBackendContainer(clock);
+    const feedBackend = env.FEED_BACKEND?.trim().toLowerCase() ?? "simulated";
+    if (feedBackend === "live") {
+      const feedProvider = resolveFeedProvider(env, options);
+      const tripService = new TripService({
+        tripRepository: localContainer.tripRepository,
+        alertRepository: localContainer.alertRepository,
+        alertEngine: localContainer.alertEngine,
+        feedProvider,
+        timetable: DEMO_TIMETABLE,
+        clock
+      });
+      const monitorHandler = new MonitorHandler({
+        tripRepository: localContainer.tripRepository,
+        tripService,
+        clock
+      });
+      return {
+        ...localContainer,
+        feedProvider,
+        tripService,
+        monitorHandler
+      };
+    }
+    return localContainer;
   }
 
   const tripsTableName = requireNonEmptyEnv(env, "TRIPS_TABLE_NAME");
@@ -90,7 +137,7 @@ export function createRuntimeContainer(
     notificationAdapter = new LocalNotificationAdapter();
   }
 
-  const feedProvider = new RailKitFeedProvider({ env, clock });
+  const feedProvider = resolveFeedProvider(env, options);
   const alertEngine = new AlertEngine(alertRepository, notificationAdapter);
   const tripService = new TripService({
     tripRepository,

@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type {
   ApiErrorResponse,
   CreateTripRequest,
+  MonitorRunResult,
   ScenariosResponse,
   SimulateTripRequest
 } from "@fog-mode/shared";
@@ -12,8 +13,7 @@ import { createHealthStatus } from "../index.js";
 import type { FeedProvider } from "../providers/feedProvider.js";
 import { LocalNotificationAdapter } from "../providers/localNotificationAdapter.js";
 import type { NotificationAdapter } from "../providers/notificationAdapter.js";
-import { RailKitFeedProvider } from "../providers/railKitFeedProvider.js";
-import type { SimulatedFeedProvider } from "../providers/simulatedFeed.js";
+import { SimulatedFeedProvider } from "../providers/simulatedFeed.js";
 import type { AlertRepository } from "../repositories/alertRepository.js";
 import { InMemoryAlertRepository } from "../repositories/inMemoryAlertRepository.js";
 import { InMemoryTripRepository } from "../repositories/inMemoryTripRepository.js";
@@ -49,7 +49,7 @@ export interface BackendContainer {
 export interface LocalBackendContainer extends BackendContainer {
   readonly tripRepository: InMemoryTripRepository;
   readonly alertRepository: InMemoryAlertRepository;
-  readonly feedProvider: SimulatedFeedProvider | RailKitFeedProvider;
+  readonly feedProvider: SimulatedFeedProvider;
   readonly notificationAdapter: LocalNotificationAdapter;
 }
 
@@ -57,6 +57,9 @@ export interface HttpRouterOptions {
   readonly corsOrigin?: string | readonly string[];
   readonly clock?: () => Date;
   readonly container?: BackendContainer;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly monitorRunCooldownSeconds?: number;
+  readonly enablePublicMonitorRun?: boolean;
 }
 
 export interface DispatchHttpInput {
@@ -77,7 +80,7 @@ export function createBackendContainer(
 ): LocalBackendContainer {
   const tripRepository = new InMemoryTripRepository();
   const alertRepository = new InMemoryAlertRepository();
-  const feedProvider = new RailKitFeedProvider({ clock });
+  const feedProvider = new SimulatedFeedProvider();
   const notificationAdapter = new LocalNotificationAdapter();
   const alertEngine = new AlertEngine(alertRepository, notificationAdapter);
   const tripService = new TripService({
@@ -219,6 +222,38 @@ function normalizePathname(rawPath: string): string {
   return trimmedTrailing;
 }
 
+function resolveMonitorRunCooldownSeconds(
+  options: HttpRouterOptions,
+  env: Readonly<Record<string, string | undefined>>
+): number {
+  if (options.monitorRunCooldownSeconds !== undefined) {
+    return Math.max(0, options.monitorRunCooldownSeconds);
+  }
+  const raw = env.MONITOR_RUN_COOLDOWN_SECONDS;
+  if (raw === undefined || raw.trim().length === 0) {
+    return 10;
+  }
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return 10;
+  }
+  return parsed;
+}
+
+function resolveEnablePublicMonitorRun(
+  options: HttpRouterOptions,
+  env: Readonly<Record<string, string | undefined>>
+): boolean {
+  if (options.enablePublicMonitorRun !== undefined) {
+    return options.enablePublicMonitorRun;
+  }
+  const raw = env.ENABLE_PUBLIC_MONITOR_RUN;
+  if (raw === undefined || raw.trim().length === 0) {
+    return true;
+  }
+  return raw.trim().toLowerCase() !== "false";
+}
+
 export function createHttpDispatcher(options: HttpRouterOptions = {}): {
   readonly container: BackendContainer;
   readonly dispatch: (input: DispatchHttpInput) => Promise<DispatchHttpOutput>;
@@ -227,6 +262,11 @@ export function createHttpDispatcher(options: HttpRouterOptions = {}): {
   const includeVaryOrigin = !allowedOrigins.includes("*");
   const clock = options.clock ?? options.container?.clock ?? (() => new Date());
   const container = options.container ?? createBackendContainer(clock);
+  const env = options.env ?? process.env;
+  const monitorCooldownMs = resolveMonitorRunCooldownSeconds(options, env) * 1000;
+  const enablePublicMonitorRun = resolveEnablePublicMonitorRun(options, env);
+  let lastMonitorRunAtMs: number | null = null;
+  let lastMonitorResult: MonitorRunResult | null = null;
 
   const dispatch = async (input: DispatchHttpInput): Promise<DispatchHttpOutput> => {
     const method = input.method.toUpperCase();
@@ -300,6 +340,15 @@ export function createHttpDispatcher(options: HttpRouterOptions = {}): {
       }
 
       if (pathname === "/monitor/run") {
+        if (!enablePublicMonitorRun) {
+          return errorResponse(
+            404,
+            "NOT_FOUND",
+            `Route ${method} ${pathname} not found.`,
+            allowOrigin,
+            includeVaryOrigin
+          );
+        }
         if (method !== "POST") {
           return errorResponse(
             405,
@@ -309,7 +358,18 @@ export function createHttpDispatcher(options: HttpRouterOptions = {}): {
             includeVaryOrigin
           );
         }
+        const nowMs = clock().getTime();
+        if (
+          monitorCooldownMs > 0 &&
+          lastMonitorResult !== null &&
+          lastMonitorRunAtMs !== null &&
+          nowMs - lastMonitorRunAtMs < monitorCooldownMs
+        ) {
+          return jsonResponse(200, lastMonitorResult, allowOrigin, includeVaryOrigin);
+        }
         const result = await container.monitorHandler.run();
+        lastMonitorRunAtMs = nowMs;
+        lastMonitorResult = result;
         return jsonResponse(200, result, allowOrigin, includeVaryOrigin);
       }
 

@@ -16,6 +16,7 @@ export interface TripSimulationOverride {
   readonly delayMin: number;
   readonly lastUpdateAt: string;
   readonly leg2DelayMin?: number;
+  readonly recordedAt?: string;
 }
 
 const DEFAULT_FALLBACK_DELAYS_MIN: readonly number[] = [2, 6, 11, 18, 4];

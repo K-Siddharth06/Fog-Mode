@@ -7,8 +7,11 @@ import {
   type ReactNode
 } from "react";
 import type { DataMode } from "@fog-mode/shared";
+import { useI18n } from "../i18n";
 import { getPrefersReducedMotion } from "../lib/motion";
+import { Button } from "./Button";
 import { FogModeLogo } from "./FogModeLogo";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { WinterCursor } from "./WinterCursor";
 
 export interface NavItem {
@@ -20,8 +23,7 @@ export interface AppShellProps {
   readonly navItems: readonly NavItem[];
   readonly activeNavId: string;
   readonly onSelectNav: (id: string) => void;
-  readonly dataMode?: DataMode;
-  readonly onOpenDemoDrawer?: () => void;
+  readonly dataMode: DataMode;
   readonly children: ReactNode;
 }
 
@@ -29,8 +31,7 @@ export function AppShell({
   navItems,
   activeNavId,
   onSelectNav,
-  dataMode = "DEMO_SIMULATED",
-  onOpenDemoDrawer,
+  dataMode,
   children
 }: AppShellProps): React.JSX.Element {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -44,6 +45,7 @@ export function AppShell({
   const navId = useId();
   const navListRef = useRef<HTMLUListElement | null>(null);
   const mobileWrapRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useI18n();
 
   const handleNavClick = (id: string) => {
     onSelectNav(id);
@@ -125,7 +127,7 @@ export function AppShell({
       <WinterCursor />
 
       <a className="fm-skip-link" href="#main-content">
-        Skip to main content
+        {t("nav.skipToMain")}
       </a>
 
       <header
@@ -135,17 +137,26 @@ export function AppShell({
         <div className="fm-masthead-inner" ref={mobileWrapRef}>
           <div className="fm-masthead-row">
             <div className="fm-brand-group">
-              <div className="fm-brand" aria-label="Fog Mode primary brand">
+              <div className="fm-brand" aria-label={t("brand.primaryAria")}>
                 <FogModeLogo size={30} className="fm-brand__logo" />
                 <div className="fm-brand__titles">
                   <span className="fm-wordmark">Fog Mode</span>
                 </div>
               </div>
 
+              <div className="fm-partner-lockup" aria-label={t("brand.partnerAria")}>
+                <img
+                  src="/branding/wemakedevs-logo.png"
+                  alt={t("brand.partnerAlt")}
+                  className="fm-partner-logo"
+                />
+                <span className="fm-partner-label">{t("brand.partnerLabel")}</span>
+              </div>
+
               <nav
                 id={navId}
                 className="fm-nav"
-                aria-label="Primary"
+                aria-label={t("nav.primaryAria")}
                 data-open={mobileMenuOpen ? "true" : "false"}
               >
                 <div className="fm-nav-track">
@@ -183,27 +194,27 @@ export function AppShell({
             </div>
 
             <div className="fm-masthead-actions">
-              <button
-                type="button"
-                className="fm-demo-pill"
-                data-live={dataMode === "LIVE_RAILKIT" ? "true" : "false"}
-                onClick={onOpenDemoDrawer}
-                title="Open demo delay simulator"
+              <LanguageSwitcher />
+              <span className="fm-mode-tag tabular-nums" title={dataMode} data-mode={dataMode}>
+                {t("risk.state.NEUTRAL")}
+              </span>
+              <Button
+                variant="primary"
+                size="sm"
+                className="fm-header-cta"
+                onClick={() => handleNavClick("specimen")}
               >
-                <span className="fm-demo-pill__dot" aria-hidden="true" />
-                <span>
-                  {dataMode === "LIVE_RAILKIT" ? "Live data · RailKit" : "Demo data · Simulated"}
-                </span>
-              </button>
+                {t("nav.designSpecimen")}
+              </Button>
               <button
                 type="button"
                 className="fm-menu-toggle"
                 aria-expanded={mobileMenuOpen}
                 aria-controls={navId}
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={mobileMenuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                 onClick={() => setMobileMenuOpen((open) => !open)}
               >
-                <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
+                <span>{mobileMenuOpen ? t("nav.close") : t("nav.menu")}</span>
               </button>
             </div>
           </div>
@@ -216,13 +227,11 @@ export function AppShell({
 
       <footer className="fm-footer">
         <div className="fm-footer-inner">
-          <span>Fog Mode · Winter Rail Connection Assistant</span>
           <span>
-            {dataMode === "LIVE_RAILKIT"
-              ? "Live data · RailKit running status"
-              : dataMode === "DEMO_SIMULATED"
-                ? "Demo data · Simulated timetable"
-                : dataMode}
+            {t("brand.footerLine")}
+          </span>
+          <span className="tabular-nums" title={dataMode} data-mode={dataMode}>
+            {t("brand.footerDataMode", { mode: t("risk.state.NEUTRAL") })}
           </span>
         </div>
       </footer>
