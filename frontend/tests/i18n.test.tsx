@@ -288,8 +288,6 @@ describe("custom typed i18n module", () => {
           <ConnectionPreview
             heroStage="ready"
             session={makeController({ activeTab: "transfer" })}
-            onOpenSpecimen={() => {}}
-            onOpenMethodology={() => {}}
           />
         </AppShell>
       );
@@ -298,8 +296,6 @@ describe("custom typed i18n module", () => {
         <ConnectionPreview
           heroStage="ready"
           session={makeController({ activeTab: "alerts" })}
-          onOpenSpecimen={() => {}}
-          onOpenMethodology={() => {}}
         />
       );
 

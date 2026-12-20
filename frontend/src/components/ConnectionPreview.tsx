@@ -1,940 +1,430 @@
-import { useState, type CSSProperties } from "react";
-import { STATIC_PREVIEW_SAMPLE } from "../data/staticPreview";
+import type { RiskState } from "@fog-mode/shared";
 import type { TripSessionController } from "../hooks/useTripSession";
-import { formatIstDateTime, formatIstTime, localizeStationName, useI18n } from "../i18n";
-import {
-  localizeAlertSummary,
-  localizeApiErrorMessage,
-  localizeDataSourceLabel,
-  localizeEvaluationSummary,
-  localizeNextServiceReason,
-  localizeRiskReason
-} from "../i18n/backendText";
-import { getApiConfiguration } from "../lib/fogModeApi";
+import { formatIstTime, localizeStationName, useI18n } from "../i18n";
+import { localizeRiskReason } from "../i18n/backendText";
 import { useAnimatedNumber } from "../lib/motion";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Panel } from "./Card";
-import { Dropdown } from "./Dropdown";
 import { EmptyState, ErrorState, LoadingState } from "./FeedbackStates";
-import { Input } from "./FormControls";
-import { JourneyCreatorModal } from "./JourneyCreatorModal";
-import { PixelChaiCup, PixelSnowCap } from "./PixelArtAccents";
-import { RevealOnScroll } from "./RevealOnScroll";
 import { StatusIndicator } from "./StatusIndicator";
-import { WinterLandscape } from "./WinterLandscape";
 
 export interface ConnectionPreviewProps {
   readonly heroStage?: "waiting" | "ready";
   readonly session: TripSessionController;
-  readonly renderBackdrop?: boolean;
-  readonly onOpenSpecimen: () => void;
-  readonly onOpenMethodology: () => void;
+  readonly onOpenPlanTrip?: () => void;
+  readonly onOpenDemoDrawer?: () => void;
 }
 
-interface SimulationPresetSeed {
-  readonly id: "safe-clear" | "at-risk-stale" | "missed-heavy" | "recover-safe";
-  readonly delayMin: number;
-  readonly feedAgeMin: number;
+function StatusIcon({ state }: { readonly state: RiskState }): React.JSX.Element {
+  if (state === "SAFE") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    );
+  }
+  if (state === "MISSED") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6M9 9l6 6" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
 }
-
-const SIMULATION_PRESET_SEEDS: readonly SimulationPresetSeed[] = [
-  { id: "safe-clear", delayMin: 0, feedAgeMin: 1 },
-  { id: "at-risk-stale", delayMin: 3, feedAgeMin: 24 },
-  { id: "missed-heavy", delayMin: 18, feedAgeMin: 6 },
-  { id: "recover-safe", delayMin: 1, feedAgeMin: 1 }
-];
 
 export function ConnectionPreview({
-  heroStage = "ready",
   session,
-  onOpenSpecimen,
-  onOpenMethodology
+  onOpenPlanTrip,
+  onOpenDemoDrawer
 }: ConnectionPreviewProps): React.JSX.Element {
   const { locale, t } = useI18n();
-  const apiConfig = getApiConfiguration();
-  const simulationPresets = SIMULATION_PRESET_SEEDS.map((preset) => ({
-    id: preset.id,
-    label: t(`simulator.presets.${preset.id}` as const),
-    tag: t(`simulator.presetTags.${preset.id}` as const),
-    delayMin: preset.delayMin,
-    feedAgeMin: preset.feedAgeMin
-  }));
-  const activeJourney = session.activeTrip?.journey ?? STATIC_PREVIEW_SAMPLE.journey;
-  const activeEval = session.activeTrip?.assessment ?? STATIC_PREVIEW_SAMPLE.evaluation;
-  const activeDelayMin =
-    session.activeTrip?.currentDelayMin ?? STATIC_PREVIEW_SAMPLE.journey.leg1.estimatedDelayMin;
-
   const {
-    activeTab,
     activeTrip,
-    activeTripId,
-    alerts,
     backendOnline,
     creatingTrip,
-    delayInput,
-    feedAgeInput,
     hydrationStatus,
-    lastDeduplicated,
     lastError,
-    lastMonitorResult,
     monitorBusy,
-    monitorError,
-    monitorFeedback,
-    newAlertIds,
     offlineMode,
     recoveryNotice,
-    scenarios,
-    selectedPresetId,
-    simBusy,
-    simError,
-    simFeedback,
     staleRecoveryNotice,
     trips
   } = session;
 
-  // Modal visibility state (form state & validation live inside JourneyCreatorModal)
-  const [customModalOpen, setCustomModalOpen] = useState<boolean>(false);
+  const activeJourney = activeTrip?.journey;
+  const activeEval = activeTrip?.assessment;
+  const activeDelayMin =
+    activeTrip?.currentDelayMin ?? activeJourney?.leg1.estimatedDelayMin ?? 0;
+  const margins = activeEval?.margins;
 
-  const { margins, nextFeasibleService, dataSource } = activeEval;
-
-  // Smooth animated numerical readouts on backend state changes
-  const animTransferNeeded = useAnimatedNumber(margins.transferNeededMin);
-  const animSlack = useAnimatedNumber(margins.slackMin);
-  const animWorstCase = useAnimatedNumber(margins.worstCaseSlackMin);
+  const animTransferNeeded = useAnimatedNumber(margins?.transferNeededMin ?? 0);
+  const animSlack = useAnimatedNumber(margins?.slackMin ?? 0);
+  const animWorstCase = useAnimatedNumber(margins?.worstCaseSlackMin ?? 0);
   const animDelay = useAnimatedNumber(activeDelayMin);
-  const animDataAge = useAnimatedNumber(margins.dataAgeMin);
-  const animUncertainty = useAnimatedNumber(margins.uncertaintyMin);
+  const animDataAge = useAnimatedNumber(margins?.dataAgeMin ?? 0);
 
-  const handleSelectPreset = (id: string) => {
-    session.setSelectedPresetId(id);
-    const found = SIMULATION_PRESET_SEEDS.find((p) => p.id === id);
-    if (!found) {
-      return;
-    }
-    session.setDelayInput(String(found.delayMin));
-    session.setFeedAgeInput(String(found.feedAgeMin));
-    void session.runSimulation(found.delayMin, found.feedAgeMin);
+  const statusNotice =
+    hydrationStatus === "loading" ? (
+      <LoadingState label={t("feedback.loadingDefault")} />
+    ) : staleRecoveryNotice ? (
+      <ErrorState
+        title={t("feedback.stale404Title")}
+        message={staleRecoveryNotice.message}
+        retryLabel={creatingTrip ? t("feedback.stale404RetryBusy") : t("feedback.stale404Retry")}
+        retrying={creatingTrip}
+        onRetry={() => void session.createDemoTrip()}
+      />
+    ) : lastError && lastError.statusCode === 503 ? (
+      <ErrorState
+        title={t("feedback.offlineTitle")}
+        message={
+          activeTrip
+            ? t("feedback.offlineWithTrip", {
+                message: lastError.message,
+                shortId: activeTrip.tripId.slice(0, 8)
+              })
+            : t("feedback.offlineNoTripLocal", { message: lastError.message })
+        }
+        retryLabel={t("feedback.reconnect")}
+        retrying={false}
+        onRetry={() => void session.retryLastAction()}
+      />
+    ) : lastError && lastError.statusCode === 504 ? (
+      <ErrorState
+        title={t("feedback.timeoutTitle")}
+        message={lastError.message}
+        retryLabel={t("feedback.retryDefault")}
+        retrying={monitorBusy}
+        onRetry={() => void session.retryLastAction()}
+      />
+    ) : lastError ? (
+      <ErrorState
+        title={t("feedback.genericErrorTitle", {
+          status: lastError.statusCode,
+          code: lastError.code
+        })}
+        message={lastError.message}
+        retryLabel={t("feedback.retryDefault")}
+        retrying={monitorBusy || creatingTrip}
+        onRetry={() => void session.retryLastAction()}
+      />
+    ) : !activeTrip && backendOnline ? (
+      trips.length === 0 ? (
+        <EmptyState
+          title={t("feedback.emptyTitle")}
+          description={t("feedback.emptyLocal")}
+          actionLabel={creatingTrip ? t("feedback.emptyActionBusy") : t("feedback.emptyAction")}
+          onAction={() => void session.createDemoTrip()}
+        />
+      ) : (
+        <EmptyState
+          title={t(
+            trips.length === 1
+              ? "feedback.availableTripsTitle_one"
+              : "feedback.availableTripsTitle_other",
+            { count: trips.length }
+          )}
+          description={t("feedback.availableTripsBody")}
+          actionLabel={t("feedback.restoreTrip", { shortId: trips[0]!.tripId.slice(0, 8) })}
+          onAction={() => void session.selectTrip(trips[0]!.tripId)}
+        />
+      )
+    ) : null;
+
+  // Never present a static sample as if it were the traveller's evaluated trip.
+  if (!activeTrip || !activeJourney || !activeEval || !margins) {
+    return (
+      <section className="fm-result-stage fm-stack" aria-label={t("feedback.emptyTitle")}>
+        {statusNotice}
+      </section>
+    );
+  }
+
+  const { nextFeasibleService, dataSource } = activeEval;
+
+  const freshness = {
+    label: dataSource.isStale ? t("hero.staleTelemetry") : t("hero.freshTelemetry"),
+    tone: (dataSource.isStale ? "stale" : "simulated") as "stale" | "simulated",
+    text: t("hero.agePill", { age: animDataAge })
+  };
+  const verdict = {
+    headline:
+      activeEval.state === "SAFE"
+        ? t("transfer.headingSafe")
+        : activeEval.state === "MISSED"
+          ? t("transfer.headingMissed")
+          : t("transfer.headingAtRisk"),
+    detail:
+      activeEval.state === "SAFE"
+        ? t("risk.summary.SAFE", { worstCase: animWorstCase })
+        : activeEval.state === "MISSED"
+          ? t("risk.summary.MISSED", { slack: animSlack })
+          : dataSource.isStale
+            ? t("risk.summary.AT_RISK_stale", { worstCase: animWorstCase })
+            : t("risk.summary.AT_RISK_narrow", { worstCase: animWorstCase })
   };
 
-  const modeLabel =
-    dataSource.mode === "LIVE" ? t("dataMode.LIVE") : t("risk.state.NEUTRAL");
-  const fallbackModeLabel =
-    (nextFeasibleService?.service.dataMode as string | undefined) === "LIVE"
-      ? t("dataMode.LIVE")
-      : t("risk.state.NEUTRAL");
-  const localizedDataLabel = localizeDataSourceLabel(dataSource, locale);
-  const localizedSummary = localizeEvaluationSummary(activeEval, locale);
-  const localizedOrigin = localizeStationName(activeJourney.leg1.origin, locale);
-  const localizedHub = localizeStationName(activeJourney.leg1.destination, locale);
-  const localizedLeg2Origin = localizeStationName(activeJourney.leg2.origin, locale);
-  const localizedDest = localizeStationName(activeJourney.leg2.destination, locale);
-  const localizedRelation = t(`risk.platformRelation.${margins.platformRelation}` as const);
-  const localizedNextReason = nextFeasibleService
-    ? localizeNextServiceReason(nextFeasibleService, margins.uncertaintyMin, locale)
-    : "";
-  const localizedTakeBackupHint = nextFeasibleService
-    ? t("fallback.takeBackupHint", {
-        connectingTrain: `${activeJourney.leg2.lineName} (${activeJourney.leg2.serviceId})`,
-        backupTrain: `${nextFeasibleService.service.lineName} (${nextFeasibleService.service.serviceId})`,
-        time: formatIstTime(nextFeasibleService.service.scheduledDeparture, locale)
-      })
-    : "";
+  const headlineNumberText = t("hero.minutesValue", {
+    value: animSlack >= 0 ? `+${animSlack}` : animSlack
+  });
 
-  const handleOpenCustomModal = () => {
-    session.clearCreateError();
-    setCustomModalOpen(true);
-  };
+  // Horizontal timeline segment widths (proportional, clamped for readability)
+  const totalSpan = Math.max(15, margins.transferNeededMin + Math.max(0, margins.slackMin) + 8);
+  const platformPct = Math.round((margins.platformBufferMin / totalSpan) * 100);
+  const userBufferPct = Math.round((margins.userBufferMin / totalSpan) * 100);
+  const slackPct = Math.max(10, 100 - platformPct - userBufferPct);
 
   return (
-    <div className="fm-hero-animate" data-stage={heroStage}>
-      <div className="fm-container fm-sky-band__inner">
-        <div className="fm-hero-grid">
-          {/* LEFT COLUMN: Seasonal label, route headline, summary bar, CTA */}
-          <div className="fm-hero-lead">
-            <div
-              className="fm-pill-row fm-stagger-hero"
-              style={{ "--fm-stagger": 0 } as CSSProperties}
+    <section className="fm-result-stage fm-stack" aria-label="Connection verdict and backup trains">
+      {statusNotice}
+
+      {activeTrip && !activeTrip.active ? (
+        <Panel tone="icy">
+          <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
+            <div className="fm-inline-cluster">
+              <Badge tone="NEUTRAL" label="Completed" />
+              <strong>This trip&apos;s departure window has passed.</strong>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={creatingTrip}
+              onClick={() => void session.createDemoTrip()}
             >
-              <span className="fm-sky-pill" title={dataSource.mode} data-mode={dataSource.mode}>
-                {modeLabel}
-              </span>
-              <span className="fm-sky-pill fm-sky-pill--chai">
-                {activeTrip
-                  ? activeTrip.active
-                    ? t("hero.activeSession", { shortId: activeTrip.tripId.slice(0, 8) })
-                    : t("hero.archivedJourney", { shortId: activeTrip.tripId.slice(0, 8) })
-                  : t("hero.seasonNote")}
-              </span>
-              {offlineMode ? (
-                <span className="fm-sky-pill fm-sky-pill--chai">
-                  {t("hero.offlinePill")}
-                </span>
-              ) : null}
-              <span className="fm-sky-pill tabular-nums">
-                {t("hero.agePill", { age: animDataAge })}
+              Start Fresh Demo Trip
+            </Button>
+          </div>
+        </Panel>
+      ) : null}
+
+      {/* Main Verdict Card (single card level, soft shadow, clear hierarchy) */}
+      <div className="fm-verdict-card" data-risk-state={activeEval.state}>
+        <div className="fm-verdict-card__top">
+          <div className="fm-verdict-status" data-risk-state={activeEval.state}>
+            <StatusIcon state={activeEval.state} />
+            <Badge tone={activeEval.state} />
+            {recoveryNotice ? <Badge tone="SAFE" label="Back to Safe" /> : null}
+            {offlineMode ? <Badge tone="NEUTRAL" label="Offline preview" /> : null}
+          </div>
+
+          <div className="fm-freshness-row">
+            <Badge
+              tone={dataSource.mode === "LIVE_RAILKIT" ? "SAFE" : "NEUTRAL"}
+              label={dataSource.mode === "LIVE_RAILKIT" ? "LIVE_RAILKIT" : "DEMO_SIMULATED"}
+            />
+            <StatusIndicator
+              tone={freshness.tone}
+              label={freshness.label}
+              detail={freshness.text}
+            />
+            <button
+              type="button"
+              className="fm-icon-btn fm-icon-btn--sm"
+              aria-label={t("planner.refreshStatus")}
+              title={t("planner.refreshStatus")}
+              disabled={monitorBusy}
+              onClick={() => void session.runMonitor()}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div className="fm-verdict-hero">
+          <p className="fm-verdict-number fm-mono-data" id="verdict-heading">
+            {headlineNumberText}
+          </p>
+          <h2 className="fm-verdict-headline">{verdict.headline}</h2>
+          <p className="fm-verdict-detail">{verdict.detail}</p>
+        </div>
+
+        {/* Horizontal Transfer Timeline Bar */}
+        <div className="fm-hbar" aria-label="Transfer timeline">
+          <div className="fm-hbar__endpoints">
+            <div>
+              <span className="fm-hbar__tag">{t("planner.train1Arrives")}</span>
+              <span className="fm-hbar__time fm-mono-data">
+                {formatIstTime(margins.predictedArrival1, locale)} (+{animDelay}m)
               </span>
             </div>
-
-            <div
-              className="fm-headline-block fm-stagger-hero"
-              style={{ "--fm-stagger": 1 } as CSSProperties}
-            >
-              <h1 id="hero-route-heading" className="fm-hero-display">
-                {localizedOrigin} →
-                <br />
-                {localizedHub} →
-                <br />
-                {localizedDest}
-              </h1>
+            <div style={{ textAlign: "right" }}>
+              <span className="fm-hbar__tag">{t("planner.train2Departs")}</span>
+              <span className="fm-hbar__time fm-mono-data">
+                {formatIstTime(activeJourney.leg2.scheduledTime, locale)}
+              </span>
             </div>
+          </div>
 
-              <p
-                className="fm-hero-eyebrow fm-stagger-hero"
-                style={{ "--fm-stagger": 2 } as CSSProperties}
-              >
-                {offlineMode
-                  ? activeTrip
-                    ? t("hero.eyebrowOfflineWithTrip", { label: localizedDataLabel })
-                    : t("hero.eyebrowOfflineNoTrip")
-                  : activeTrip
-                    ? activeTrip.active
-                      ? t("hero.eyebrowActive", { label: localizedDataLabel })
-                      : t("hero.eyebrowArchived", { label: localizedDataLabel })
-                    : t("hero.eyebrowStatic", { label: localizedDataLabel })}
-              </p>
-
-            <p
-              className="fm-hero-summary fm-stagger-hero"
-              style={{ "--fm-stagger": 3 } as CSSProperties}
+          <div
+            className="fm-hbar__track"
+            role="img"
+            aria-label={`${t("planner.walkShort", { min: margins.platformBufferMin })}, ${t("planner.bufferShort", { min: margins.userBufferMin })}, ${animSlack >= 0 ? t("planner.spareShort", { min: animSlack }) : t("planner.shortShort", { min: Math.abs(animSlack) })}`}
+          >
+            <div
+              className="fm-hbar__seg fm-hbar__seg--walk"
+              style={{ width: `${platformPct}%` }}
+              title={t("planner.walkShort", { min: margins.platformBufferMin })}
             >
-              {t("hero.summarySentence", {
-                arrival: formatIstTime(margins.predictedArrival1, locale),
-                departure: formatIstTime(activeJourney.leg2.scheduledTime, locale),
-                needed: animTransferNeeded,
-                spare: animSlack,
-                age: animDataAge
+              <span>{t("planner.walkShort", { min: margins.platformBufferMin })}</span>
+            </div>
+            <div
+              className="fm-hbar__seg fm-hbar__seg--buffer"
+              style={{ width: `${userBufferPct}%` }}
+              title={t("planner.bufferShort", { min: margins.userBufferMin })}
+            >
+              <span>{t("planner.bufferShort", { min: margins.userBufferMin })}</span>
+            </div>
+            <div
+              className={`fm-hbar__seg ${
+                activeEval.state === "SAFE"
+                  ? "fm-hbar__seg--safe"
+                  : activeEval.state === "MISSED"
+                    ? "fm-hbar__seg--missed"
+                    : "fm-hbar__seg--risk"
+              }`}
+              style={{ width: `${slackPct}%` }}
+            >
+              <span>
+                {animSlack >= 0
+                  ? t("planner.spareShort", { min: animSlack })
+                  : t("planner.shortShort", { min: Math.abs(animSlack) })}
+              </span>
+            </div>
+          </div>
+
+          <div className="fm-hbar__meta">
+            <span>
+              {t("planner.transferNeededLabel")}{" "}
+              <strong className="fm-mono-data">{t("hero.minutesValue", { value: animTransferNeeded })}</strong>
+            </span>
+            <span>
+              {t("planner.worstCaseLabel")}{" "}
+              <strong className="fm-mono-data">
+                {t("hero.minutesValue", {
+                  value: animWorstCase >= 0 ? `+${animWorstCase}` : animWorstCase
+                })}
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Collapsed "See why" expander with the 4 reasons */}
+        <details className="fm-disclosure">
+          <summary className="fm-disclosure__summary">
+            <span className="fm-disclosure__title">{t("tabs.transfer")}</span>
+            <span className="fm-disclosure__meta">{activeEval.reasons.length}</span>
+          </summary>
+          <div className="fm-disclosure__body">
+            <ol className="fm-numbered-list">
+              {activeEval.reasons.map((reason, index) => {
+                const localized = localizeRiskReason(reason, activeEval, activeDelayMin, locale);
+                return (
+                  <li key={reason.code} className="fm-numbered-item">
+                    <span className="fm-numbered-item__num fm-mono-data">0{index + 1}</span>
+                    <div>
+                      <p className="fm-numbered-item__title">{localized.title}</p>
+                      <p className="fm-numbered-item__detail">{localized.detail}</p>
+                    </div>
+                  </li>
+                );
               })}
-            </p>
-
-            <div
-              className="fm-snow-card-wrap fm-stagger-hero"
-              style={{ "--fm-stagger": 4 } as CSSProperties}
-            >
-              <PixelSnowCap className="fm-card-snowcap fm-card-snowcap--right" />
-              <div className="fm-facts-card">
-                <div className="fm-facts-bar">
-                  <div className="fm-fact-cell">
-                    <span className="fm-fact-cell__label">{t("hero.transferNeeded")}</span>
-                    <span className="fm-fact-cell__value tabular-nums">
-                      {t("hero.minutesValue", { value: animTransferNeeded })}
-                    </span>
-                    <span className="fm-fact-cell__sub tabular-nums">
-                      {t("hero.transferSub", {
-                        userBuffer: margins.userBufferMin,
-                        platformBuffer: margins.platformBufferMin,
-                        relation: localizedRelation
-                      })}
-                    </span>
-                  </div>
-                  <div className="fm-fact-cell">
-                    <span className="fm-fact-cell__label">{t("hero.nominalSlack")}</span>
-                    <span className="fm-fact-cell__value tabular-nums">
-                      {t("hero.minutesValue", { value: animSlack >= 0 ? `+${animSlack}` : animSlack })}
-                    </span>
-                    <span className="fm-fact-cell__sub tabular-nums">
-                      {t("hero.depAt", { time: formatIstTime(activeJourney.leg2.scheduledTime, locale) })}
-                    </span>
-                  </div>
-                  <div className="fm-fact-cell">
-                    <span className="fm-fact-cell__label">{t("hero.worstCaseSlack")}</span>
-                    <span className="fm-fact-cell__value tabular-nums">
-                      {t("hero.minutesValue", { value: animWorstCase >= 0 ? `+${animWorstCase}` : animWorstCase })}
-                    </span>
-                    <span className="fm-fact-cell__sub tabular-nums">
-                      {t("hero.uncertaintyBand", { uncertainty: animUncertainty })}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="fm-hero-actions fm-stagger-hero"
-              style={{ "--fm-stagger": 5 } as CSSProperties}
-            >
-              <a
-                className="fm-btn fm-btn--primary"
-                href="#transfer-details"
-                onClick={(event) => {
-                  event.preventDefault();
-                  session.setActiveTab("alerts");
-                  document.getElementById("transfer-details")?.scrollIntoView({
-                    behavior: "smooth"
-                  });
-                }}
-              >
-                {t("hero.ctaSimulate")}
-              </a>
-              <button
-                type="button"
-                className="fm-text-action"
-                onClick={handleOpenCustomModal}
-              >
-                {t("hero.ctaCustomize")}
-              </button>
-              <button
-                type="button"
-                className="fm-text-action"
-                onClick={onOpenMethodology}
-              >
-                {t("hero.ctaMethodology")}
-              </button>
-            </div>
+            </ol>
           </div>
+        </details>
 
-          {/* RIGHT COLUMN: Snow-capped Verdict & Next Feasible Service panels */}
-          <div className="fm-hero-cards">
-            <div
-              className="fm-snow-card-wrap fm-stagger-hero"
-              style={{ "--fm-stagger": 3 } as CSSProperties}
-            >
-              <PixelSnowCap className="fm-card-snowcap" />
-              <PixelChaiCup className="fm-chai-mascot" />
-              <div
-                className="fm-snow-card fm-snow-card--verdict"
-                aria-labelledby="verdict-heading"
-                data-risk-state={activeEval.state}
-              >
-                <div className="fm-inline-cluster">
-                  <Badge key={activeEval.state} tone={activeEval.state} />
-                  <StatusIndicator
-                    tone={dataSource.isStale ? "stale" : "simulated"}
-                    label={dataSource.isStale ? t("hero.staleTelemetry") : t("hero.freshTelemetry")}
-                    detail={t("hero.ageOld", { age: animDataAge })}
-                  />
-                  {recoveryNotice ? (
-                    <Badge tone="SAFE" label={t("risk.recoveredBadge")} />
-                  ) : null}
-                </div>
-
-                <p className="fm-verdict-figure tabular-nums" id="verdict-heading">
-                  {t("hero.worstCaseFigure", { value: animWorstCase >= 0 ? `+${animWorstCase}` : animWorstCase })}
-                </p>
-                <p className="fm-verdict-copy">{localizedSummary}</p>
-
-                <div className="fm-verdict-meta tabular-nums">
-                  <span>{t("hero.bestCaseMeta", { best: margins.bestCaseSlackMin })}</span>
-                  <span>·</span>
-                  <span>{t("hero.uncertaintyMeta", { uncertainty: animUncertainty })}</span>
-                  <span>·</span>
-                  <span title={dataSource.mode}>{modeLabel}</span>
-                </div>
-              </div>
-            </div>
-
-            {nextFeasibleService ? (
-              <div
-                className="fm-snow-card-wrap fm-stagger-hero"
-                style={{ "--fm-stagger": 5 } as CSSProperties}
-              >
-                <PixelSnowCap className="fm-card-snowcap" />
-                <div className="fm-snow-card">
-                  <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                    <p className="fm-section-kicker" title={nextFeasibleService.service.dataMode}>
-                      {t("fallback.kicker", { mode: fallbackModeLabel })}
-                    </p>
-                    {nextFeasibleService.isTentativeDueToStaleData ? (
-                      <Badge tone="AT_RISK" label={t("fallback.tentativeBadge")} />
-                    ) : null}
-                  </div>
-                  <p className="fm-next-figure tabular-nums">
-                    {t("fallback.figure", {
-                      serviceId: nextFeasibleService.service.serviceId,
-                      slack: nextFeasibleService.slackMin
-                    })}
-                  </p>
-                  <div className="fm-sub-pills">
-                    <div className="fm-sub-pill">
-                      <span className="fm-sub-pill__label">
-                        {nextFeasibleService.service.lineName}
-                      </span>
-                      <span className="fm-sub-pill__value tabular-nums">
-                        {formatIstTime(nextFeasibleService.service.scheduledDeparture, locale)} →{" "}
-                        {formatIstTime(nextFeasibleService.service.scheduledArrival, locale)}
-                      </span>
-                    </div>
-                    <div className="fm-sub-pill">
-                      <span className="fm-sub-pill__label">{t("fallback.destinationTransfer")}</span>
-                      <span className="fm-sub-pill__value">
-                        {t("fallback.destinationDetail", {
-                          destination: localizeStationName(nextFeasibleService.service.destination, locale),
-                          platform: nextFeasibleService.service.platform ?? t("fallback.tbd"),
-                          transfer: nextFeasibleService.transferNeededMin
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="fm-verdict-copy" style={{ marginTop: "0.5rem" }}>
-                    {localizedTakeBackupHint} {localizedNextReason}
-                  </p>
-                  {nextFeasibleService.isTentativeDueToStaleData ? (
-                    <p className="fm-fallback-warning">
-                      {t("fallback.warningHero")}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              <div
-                className="fm-snow-card-wrap fm-stagger-hero"
-                style={{ "--fm-stagger": 5 } as CSSProperties}
-              >
-                <PixelSnowCap className="fm-card-snowcap" />
-                <div className="fm-snow-card">
-                  <p className="fm-section-kicker" title={dataSource.mode}>
-                    {t("fallback.kicker", { mode: modeLabel })}
-                  </p>
-                  <p className="fm-next-figure">{t("fallback.noneTitle")}</p>
-                  <p className="fm-verdict-copy">
-                    {t("fallback.noneBody", {
-                      origin: localizedLeg2Origin,
-                      destination: localizedDest
-                    })}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
+        <div className="fm-verdict-actions">
+          {onOpenPlanTrip ? (
+            <Button variant="secondary" size="sm" onClick={onOpenPlanTrip}>
+              {t("hero.ctaCustomize")}
+            </Button>
+          ) : null}
+          {onOpenDemoDrawer ? (
+            <Button variant="secondary" size="sm" onClick={onOpenDemoDrawer}>
+              {t("hero.ctaSimulate")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      <WinterLandscape />
-
-      {/* ================================================================
-          LOWER EDITORIAL SECTIONS (Pure white canvas + interactive dispatch)
-         ================================================================ */}
-      <section
-        id="transfer-details"
-        className="fm-editorial-band"
-        aria-label={t("tabs.sectionAria")}
-      >
-        <div className="fm-subnav-bar">
-          <div className="fm-container fm-subnav-inner">
-            <button
-              type="button"
-              className="fm-subnav-tab"
-              aria-pressed={activeTab === "transfer"}
-              onClick={() => session.setActiveTab("transfer")}
-            >
-              {t("tabs.transfer")}
-            </button>
-            <button
-              type="button"
-              className="fm-subnav-tab"
-              aria-pressed={activeTab === "alerts"}
-              onClick={() => session.setActiveTab("alerts")}
-            >
-              {t("tabs.alerts")}
-            </button>
-            <button
-              type="button"
-              className="fm-subnav-tab"
-              onClick={onOpenSpecimen}
-            >
-              {t("tabs.specimen")}
-            </button>
+      {/* Backup Options directly under the verdict as clean cards */}
+      {nextFeasibleService ? (
+        <div className="fm-backup-card">
+          <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
+            <span className="fm-section-kicker">
+              {t("fallback.kicker", {
+                mode:
+                  nextFeasibleService.service.dataMode === "LIVE_RAILKIT"
+                    ? t("dataMode.LIVE")
+                    : t("risk.state.NEUTRAL")
+              })}
+            </span>
+            {nextFeasibleService.isTentativeDueToStaleData ? (
+              <Badge tone="AT_RISK" label={t("fallback.tentativeBadge")} />
+            ) : (
+              <Badge tone="SAFE" label={t("risk.state.SAFE")} />
+            )}
           </div>
-        </div>
 
-        <div className="fm-container fm-editorial-content">
-          {hydrationStatus === "loading" ? (
-            <div style={{ marginBottom: "1rem" }}>
-              <LoadingState
-                label={
-                  apiConfig.isRemote
-                    ? t("feedback.loadingRemote")
-                    : t("feedback.loadingLocal")
-                }
-              />
-            </div>
-          ) : staleRecoveryNotice ? (
-            <div style={{ marginBottom: "1rem" }}>
-              <ErrorState
-                title={t("feedback.stale404Title")}
-                message={localizeApiErrorMessage("TRIP_NOT_FOUND", staleRecoveryNotice.message, locale)}
-                retryLabel={creatingTrip ? t("feedback.stale404RetryBusy") : t("feedback.stale404Retry")}
-                retrying={creatingTrip}
-                onRetry={() => void session.createDemoTrip()}
-              />
-            </div>
-          ) : lastError && lastError.statusCode === 503 ? (
-            <div style={{ marginBottom: "1rem" }}>
-              <ErrorState
-                title={t("feedback.offlineTitle")}
-                message={
-                  activeTrip
-                    ? t("feedback.offlineWithTrip", {
-                        message: localizeApiErrorMessage(lastError.code, lastError.message, locale),
-                        shortId: activeTrip.tripId.slice(0, 8)
-                      })
-                    : apiConfig.isRemote
-                      ? t("feedback.offlineNoTripAws", {
-                          message: localizeApiErrorMessage(lastError.code, lastError.message, locale)
-                        })
-                      : t("feedback.offlineNoTripLocal", {
-                          message: localizeApiErrorMessage(lastError.code, lastError.message, locale)
-                        })
-                }
-                retryLabel={t("feedback.reconnect")}
-                retrying={false}
-                onRetry={() => void session.retryLastAction()}
-              />
-            </div>
-          ) : lastError && lastError.statusCode === 504 ? (
-            <div style={{ marginBottom: "1rem" }}>
-              <ErrorState
-                title={t("feedback.timeoutTitle")}
-                message={localizeApiErrorMessage(lastError.code, lastError.message, locale)}
-                retryLabel={lastError.actionLabel}
-                retrying={simBusy || monitorBusy}
-                onRetry={() => void session.retryLastAction()}
-              />
-            </div>
-          ) : lastError ? (
-            <div style={{ marginBottom: "1rem" }}>
-              <ErrorState
-                title={t("feedback.genericErrorTitle", {
-                  status: lastError.statusCode,
-                  code: lastError.code
-                })}
-                message={
-                  activeTrip
-                    ? t("feedback.genericErrorWithTrip", {
-                        message: localizeApiErrorMessage(lastError.code, lastError.message, locale),
-                        shortId: activeTrip.tripId.slice(0, 8)
-                      })
-                    : localizeApiErrorMessage(lastError.code, lastError.message, locale)
-                }
-                retryLabel={lastError.actionLabel}
-                retrying={simBusy || monitorBusy || creatingTrip}
-                onRetry={() => void session.retryLastAction()}
-              />
-            </div>
-          ) : !activeTrip && backendOnline ? (
-            <div style={{ marginBottom: "1rem" }}>
-              {trips.length === 0 ? (
-                <EmptyState
-                  title={t("feedback.emptyTitle")}
-                  description={
-                    apiConfig.isRemote
-                      ? t("feedback.emptyAws")
-                      : t("feedback.emptyLocal")
-                  }
-                  actionLabel={creatingTrip ? t("feedback.emptyActionBusy") : t("feedback.emptyAction")}
-                  onAction={() => void session.createDemoTrip()}
-                />
-              ) : (
-                <EmptyState
-                  title={t("feedback.availableTripsTitle", { count: trips.length })}
-                  description={t("feedback.availableTripsBody")}
-                  actionLabel={t("feedback.restoreTrip", { shortId: trips[0]!.tripId.slice(0, 8) })}
-                  onAction={() => void session.selectTrip(trips[0]!.tripId)}
-                />
-              )}
-            </div>
-          ) : null}
-
-          {activeTrip && !activeTrip.active ? (
-            <div style={{ marginBottom: "1rem" }} role="status">
-              <Panel tone="icy">
-                <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                  <div className="fm-inline-cluster">
-                    <Badge tone="NEUTRAL" label={t("feedback.archivedBadge")} />
-                    <strong>{t("feedback.archivedTitle")}</strong>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    loading={creatingTrip}
-                    onClick={() => void session.createDemoTrip()}
-                  >
-                    {t("feedback.archivedAction")}
-                  </Button>
-                </div>
-                <p className="fm-editorial-copy" style={{ marginTop: "0.5rem" }}>
-                  {t("feedback.archivedBody", { shortId: activeTrip.tripId.slice(0, 8) })}
-                </p>
-              </Panel>
-            </div>
-          ) : null}
-
-          {activeTab === "transfer" ? (
-            <RevealOnScroll key="tab-transfer" className="fm-tab-panel">
-              <div className="fm-dispatch-frame" data-state={activeEval.state}>
-                <div className="fm-dispatch-frame__bar">
-                  <span>
-                    {t("transfer.bar", {
-                      state: t(`risk.state.${activeEval.state}` as const),
-                      hub: locale === "en" ? activeJourney.leg1.destination.toUpperCase() : localizedHub
-                    })}
-                  </span>
-                  <span className="tabular-nums" title={dataSource.mode}>
-                    {t("transfer.barMeta", { mode: modeLabel, age: animDataAge })}
-                  </span>
-                </div>
-
-                <div className="fm-dispatch-frame__grid">
-                  <div className="fm-dispatch-frame__lead">
-                    <h2 className="fm-editorial-title">
-                      {activeEval.state === "SAFE"
-                        ? t("transfer.headingSafe")
-                        : activeEval.state === "MISSED"
-                          ? t("transfer.headingMissed")
-                          : t("transfer.headingAtRisk")}
-                    </h2>
-                    <p className="fm-editorial-copy">
-                      {t("transfer.body", {
-                        leg1Line: activeJourney.leg1.lineName,
-                        leg1Id: activeJourney.leg1.serviceId,
-                        origin: localizedOrigin,
-                        hub: localizedHub,
-                        predictedArrival: formatIstTime(margins.predictedArrival1, locale),
-                        delay: animDelay,
-                        needed: animTransferNeeded,
-                        leg2Line: activeJourney.leg2.lineName,
-                        leg2Id: activeJourney.leg2.serviceId,
-                        destination: localizedDest,
-                        slack: animSlack,
-                        worstCase: animWorstCase,
-                        uncertainty: animUncertainty
-                      })}
-                    </p>
-
-                    <div className="fm-leg-summary-strip">
-                      <RevealOnScroll staggerIndex={0} className="fm-leg-row">
-                        <span className="fm-leg-row__tag">{t("transfer.leg1Tag", { id: activeJourney.leg1.serviceId })}</span>
-                        <span className="fm-leg-row__route">
-                          {localizedOrigin} → {localizedHub}
-                        </span>
-                        <span className="fm-leg-row__meta tabular-nums">
-                          {t("transfer.leg1Meta", {
-                            line: activeJourney.leg1.lineName,
-                            sched: formatIstTime(activeJourney.leg1.scheduledTime, locale),
-                            pred: formatIstTime(margins.predictedArrival1, locale),
-                            platform: activeJourney.leg1.platform ?? t("fallback.tbd")
-                          })}
-                        </span>
-                      </RevealOnScroll>
-                      <RevealOnScroll staggerIndex={1} className="fm-leg-row">
-                        <span className="fm-leg-row__tag">
-                          {t("transfer.hubTag", { hub: localizedHub })}
-                        </span>
-                        <span className="fm-leg-row__meta tabular-nums">
-                          {t("transfer.hubMeta", { minutes: animTransferNeeded, relation: localizedRelation })}
-                        </span>
-                      </RevealOnScroll>
-                      <RevealOnScroll staggerIndex={2} className="fm-leg-row">
-                        <span className="fm-leg-row__tag">{t("transfer.leg2Tag", { id: activeJourney.leg2.serviceId })}</span>
-                        <span className="fm-leg-row__route">
-                          {localizedLeg2Origin} → {localizedDest}
-                        </span>
-                        <span className="fm-leg-row__meta tabular-nums">
-                          {t("transfer.leg2Meta", {
-                            line: activeJourney.leg2.lineName,
-                            dep: formatIstTime(activeJourney.leg2.scheduledTime, locale),
-                            platform: activeJourney.leg2.platform ?? t("fallback.tbd")
-                          })}
-                        </span>
-                      </RevealOnScroll>
-                    </div>
-
-                    <div className="fm-inline-cluster">
-                      <Button variant="primary" size="sm" onClick={() => session.setActiveTab("alerts")}>
-                        {t("transfer.ctaSimulator")}
-                      </Button>
-                      <Button variant="secondary" size="sm" onClick={onOpenSpecimen}>
-                        {t("transfer.ctaSpecimen")}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <ol className="fm-numbered-list">
-                    {activeEval.reasons.map((reason, index) => {
-                      const localizedReason = localizeRiskReason(reason, activeEval, activeDelayMin, locale);
-                      return (
-                        <li
-                          key={reason.code}
-                          className="fm-numbered-item fm-tab-panel"
-                          style={{ animationDelay: `${index * 65}ms` }}
-                        >
-                          <span className="fm-numbered-item__num tabular-nums">
-                            0{index + 1}
-                          </span>
-                          <div>
-                            <p className="fm-numbered-item__title">{localizedReason.title}</p>
-                            <p className="fm-numbered-item__detail">{localizedReason.detail}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </div>
-              </div>
-            </RevealOnScroll>
-          ) : (
-            <div key="tab-alerts" className="fm-tab-panel">
-              <div className="fm-dispatch-frame" data-state={activeEval.state}>
-                <div className="fm-dispatch-frame__bar">
-                  <span>
-                    {activeTripId
-                      ? t("simulator.barTrip", { shortId: activeTripId.slice(0, 8) })
-                      : t("simulator.barNoTrip")}
-                  </span>
-                  <span>
-                    {offlineMode
-                      ? t("simulator.statusOffline")
-                      : backendOnline
-                        ? apiConfig.isRemote
-                          ? t("simulator.statusAwsConnected")
-                          : t("simulator.statusLocalConnected")
-                        : apiConfig.isRemote
-                          ? t("simulator.statusAwsDisconnected")
-                          : t("simulator.statusLocalDisconnected")}{" "}
-                    · <span title={dataSource.mode}>{modeLabel}</span>
-                  </span>
-                </div>
-
-                <div className="fm-dispatch-frame__grid">
-                  <div className="fm-dispatch-frame__lead">
-                    <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                      <h2 className="fm-editorial-title">
-                        {t("simulator.heading")}
-                      </h2>
-                      <Dropdown
-                        label={t("simulator.presetLabel")}
-                        selectedId={selectedPresetId}
-                        options={simulationPresets}
-                        onSelect={handleSelectPreset}
-                      />
-                    </div>
-                    <p className="fm-editorial-copy">
-                      {t("simulator.description", { endpoint: "POST /trips/:tripId/simulate" })}
-                    </p>
-
-                    <div className="fm-sim-grid">
-                      <Input
-                        label={t("simulator.delayLabel")}
-                        type="number"
-                        min={0}
-                        value={delayInput}
-                        onChange={(e) => session.setDelayInput(e.target.value)}
-                      />
-                      <Input
-                        label={t("simulator.ageLabel")}
-                        type="number"
-                        min={0}
-                        value={feedAgeInput}
-                        onChange={(e) => session.setFeedAgeInput(e.target.value)}
-                      />
-                    </div>
-
-                    {simError ? (
-                      <ErrorState
-                        title={t("simulator.errorTitle")}
-                        message={simError}
-                        retryLabel={t("simulator.errorRetry")}
-                        retrying={simBusy}
-                        onRetry={() => void session.runSimulation()}
-                      />
-                    ) : null}
-
-                    {monitorError ? (
-                      <ErrorState
-                        title={t("simulator.monitorErrorTitle")}
-                        message={monitorError}
-                        retryLabel={t("simulator.monitorErrorRetry")}
-                        retrying={monitorBusy}
-                        onRetry={() => void session.runMonitor()}
-                      />
-                    ) : null}
-
-                    <div className="fm-inline-cluster">
-                      <Button
-                        variant="primary"
-                        loading={simBusy}
-                        feedback={simFeedback}
-                        onClick={() => void session.runSimulation()}
-                      >
-                        {simBusy ? t("simulator.runBusy") : t("simulator.runIdle")}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        loading={monitorBusy}
-                        feedback={monitorFeedback}
-                        onClick={() => void session.runMonitor()}
-                      >
-                        {monitorBusy ? t("simulator.monitorBusy") : t("simulator.monitorIdle")}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={handleOpenCustomModal}
-                      >
-                        {t("simulator.customize")}
-                      </Button>
-                      {lastDeduplicated ? (
-                        <Badge tone="NEUTRAL" label={t("simulator.duplicateBadge")} />
-                      ) : null}
-                    </div>
-
-                    {lastMonitorResult ? (
-                      <p className="fm-field__hint tabular-nums">
-                        {t("simulator.monitorSummary", {
-                          evaluated: lastMonitorResult.evaluatedCount,
-                          transitions: lastMonitorResult.transitionsDetected,
-                          alerts: lastMonitorResult.alertsRecorded,
-                          duplicates: lastMonitorResult.duplicatesSuppressed
-                        })}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div>
-                    <p className="fm-section-kicker" style={{ marginBottom: "0.75rem" }}>
-                      {t("alerts.logTitle", { count: alerts.length })}
-                    </p>
-                    {alerts.length === 0 ? (
-                      <ol className="fm-numbered-list">
-                        <li className="fm-numbered-item">
-                          <span className="fm-numbered-item__num">01</span>
-                          <div>
-                            <p className="fm-numbered-item__title">{t("alerts.emptyTitle")}</p>
-                            <p className="fm-numbered-item__detail">
-                              {t("alerts.emptyBody")}
-                            </p>
-                          </div>
-                        </li>
-                      </ol>
-                    ) : (
-                      <ul className="fm-alert-list" aria-live="polite">
-                        {alerts.map((alert) => {
-                          const isFresh = newAlertIds.has(alert.alertId);
-                          return (
-                            <li
-                              key={alert.alertId}
-                              className={`fm-alert-card ${isFresh ? "fm-alert-item--new" : ""}`}
-                              data-transition={alert.transitionType}
-                            >
-                              <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                                <strong>{t(`alerts.transition.${alert.transitionType}` as const)}</strong>
-                                <div className="fm-inline-cluster">
-                                  <span className="fm-field__hint tabular-nums">
-                                    {formatIstDateTime(alert.createdAt, locale)}
-                                  </span>
-                                  <Badge tone={alert.currentState} />
-                                </div>
-                              </div>
-                              <p className="fm-editorial-copy" style={{ marginTop: "0.35rem" }}>
-                                {localizeAlertSummary(alert, locale)}
-                              </p>
-                              <p className="fm-field__hint tabular-nums" style={{ marginTop: "0.25rem" }}>
-                                {t(`risk.state.${alert.previousState}` as const)} → {t(`risk.state.${alert.currentState}` as const)} ·{" "}
-                                {t(`alerts.notificationStatus.${alert.notificationStatus}` as const)}: {alert.notificationDetail}
-                              </p>
-                              <p className="fm-field__hint tabular-nums" style={{ marginTop: "0.15rem" }}>
-                                {t("alerts.keyLabel", { key: alert.idempotencyKey })}
-                              </p>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <RevealOnScroll className="fm-soft-band">
-        <div className="fm-container fm-soft-grid">
-          <div>
-            <p className="fm-section-kicker">{t("transparency.kicker")}</p>
-            <h2 className="fm-editorial-title">
-              {t("transparency.heading")}
-            </h2>
-            <p className="fm-editorial-copy">
-              {t("transparency.body", { mode: modeLabel })}
-            </p>
-          </div>
-          {nextFeasibleService ? (
-            <div className="fm-fallback-summary">
-              <div className="fm-inline-cluster" style={{ justifyContent: "space-between" }}>
-                <p className="fm-section-kicker" title={nextFeasibleService.service.dataMode}>
-                  {t("fallback.recommendedKicker", { mode: fallbackModeLabel })}
-                </p>
-                {nextFeasibleService.isTentativeDueToStaleData ? (
-                  <Badge tone="AT_RISK" label={t("fallback.tentativeBadge")} />
-                ) : null}
-              </div>
-              <p className="fm-leg-route">
-                {nextFeasibleService.service.serviceId} · {nextFeasibleService.service.lineName}
+          <div className="fm-backup-card__main">
+            <div>
+              <p className="fm-backup-card__title">
+                <span className="fm-mono-data">{nextFeasibleService.service.serviceId}</span> ·{" "}
+                {nextFeasibleService.service.lineName}
               </p>
-              <p className="fm-editorial-copy" style={{ marginTop: "0.375rem" }}>
+              <p className="fm-field__hint">
                 {localizeStationName(nextFeasibleService.service.origin, locale)} →{" "}
                 {localizeStationName(nextFeasibleService.service.destination, locale)} ·{" "}
-                <span className="tabular-nums">
-                  {formatIstTime(nextFeasibleService.service.scheduledDeparture, locale)} →{" "}
-                  {formatIstTime(nextFeasibleService.service.scheduledArrival, locale)}
-                </span>{" "}
-                {t("fallback.bandPlatform", { platform: nextFeasibleService.service.platform ?? t("fallback.tbd") })} ·{" "}
-                <strong className="tabular-nums">{t("fallback.bandSlack", { slack: nextFeasibleService.slackMin })}</strong>
-              </p>
-              <p className="fm-field__hint" style={{ marginTop: "0.35rem" }}>
-                {localizedTakeBackupHint} {localizedNextReason}
-              </p>
-              {nextFeasibleService.isTentativeDueToStaleData ? (
-                <p className="fm-fallback-warning">
-                  {t("fallback.warningBand")}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <div className="fm-fallback-summary">
-              <p className="fm-section-kicker" title={dataSource.mode}>
-                {t("fallback.recommendedKicker", { mode: modeLabel })}
-              </p>
-              <p className="fm-leg-route">{t("fallback.noneBandTitle")}</p>
-              <p className="fm-editorial-copy" style={{ marginTop: "0.375rem" }}>
-                {t("fallback.noneBandBody", {
-                  origin: localizedLeg2Origin,
-                  destination: localizedDest
+                {t("fallback.bandPlatform", {
+                  platform: nextFeasibleService.service.platform ?? t("fallback.tbd")
                 })}
               </p>
             </div>
-          )}
-        </div>
-      </RevealOnScroll>
+            <div className="fm-backup-card__times fm-mono-data">
+              <span>
+                {formatIstTime(nextFeasibleService.service.scheduledDeparture, locale)} →{" "}
+                {formatIstTime(nextFeasibleService.service.scheduledArrival, locale)}
+              </span>
+              <span className="fm-backup-card__margin">
+                {t("fallback.bandSlack", { slack: `+${nextFeasibleService.slackMin}` })}
+              </span>
+            </div>
+          </div>
 
-      <JourneyCreatorModal
-        open={customModalOpen}
-        hasActiveTrip={activeTrip !== null}
-        activeJourney={activeJourney}
-        {...(activeTrip?.alertEmail !== undefined
-          ? { activeAlertEmail: activeTrip.alertEmail }
-          : {})}
-        scenarios={scenarios}
-        creating={creatingTrip}
-        serverError={session.createError}
-        onClose={() => setCustomModalOpen(false)}
-        onSubmitPayload={async (payload) => {
-          const created = await session.createTrackedTrip(payload);
-          return created !== null;
-        }}
-      />
-    </div>
+          {nextFeasibleService.isTentativeDueToStaleData ? (
+            <p className="fm-fallback-warning">{t("fallback.warningBand")}</p>
+          ) : null}
+        </div>
+      ) : (
+        <div className="fm-backup-card">
+          <span className="fm-section-kicker">
+            {t("fallback.kicker", { mode: t("risk.state.NEUTRAL") })}
+          </span>
+          <p className="fm-backup-card__title" style={{ marginTop: "0.25rem" }}>
+            {t("fallback.noneTitle")}
+          </p>
+          <p className="fm-field__hint">
+            {t("fallback.noneBandBody", {
+              origin: localizeStationName(activeJourney.leg2.origin, locale),
+              destination: localizeStationName(activeJourney.leg2.destination, locale)
+            })}
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
