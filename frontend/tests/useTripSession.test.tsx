@@ -247,13 +247,13 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
     expect(html).toContain("No active trips yet");
-    expect(html).toContain("Bengaluru City");
-    expect(html).toContain("Sample trip preview");
+    expect(html).toContain("Plan and save a trip to see its connection check");
+    expect(html).not.toContain("+6 min");
+    expect(html).not.toContain("Backup train");
+    expect(html).not.toContain("Why &amp; details");
   });
 
   it("restores saved active trip ID, evaluation, and chronological alert history across simulated reload", async () => {
@@ -329,8 +329,6 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
     expect(html).toContain("Saved trip not found");
@@ -378,12 +376,10 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
     expect(html).toContain("Cannot reach service · Read-only");
-    expect(html).toContain("Offline · Read-only");
+    expect(html).toContain("Offline preview");
   });
 
   it("runs monitor sweep and refreshes active trip, assessment, and alert history", async () => {
@@ -471,12 +467,10 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
     expect(timeoutHtml).toContain("Request took too long");
-    expect(timeoutHtml).toContain("Retry Request");
+    expect(timeoutHtml).toContain("Try again");
 
     await store.retryLastAction();
     expect(store.getSnapshot().lastError).toBeNull();
@@ -498,15 +492,13 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
 
-    expect(html).toContain("Restoring your saved trip…");
+    expect(html).toContain("Checking connection details…");
     expect(html).toContain('aria-busy="true"');
-    // Alerts tab stays active when rendered with preserved session state
-    expect(html).toContain("Check all trips now");
+    expect(html).not.toContain("+6 min");
+    expect(html).not.toContain("Refresh connection status");
   });
 
   it("uses current-relative timestamps for interactive demo trips while preserving historical fixture simulation", async () => {
@@ -586,26 +578,21 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
-    expect(loadingHtml).toContain("Restoring your saved trip…");
-    expect(loadingHtml).toContain("Disconnected");
-    expect(loadingHtml).toContain("Demo data");
+    expect(loadingHtml).toContain("Checking connection details…");
+    expect(loadingHtml).not.toContain("Updated 24 min ago");
 
     await store.bootstrap();
     const readyHtml = renderToStaticMarkup(
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
-    expect(readyHtml).toContain("No active trips are saved yet. You are seeing demo data until you start a trip.");
-    expect(readyHtml).toContain("Connected");
-    expect(readyHtml).toContain("Demo data");
+    expect(readyHtml).toContain("No active trips yet");
+    expect(readyHtml).not.toContain("Backup train");
+    expect(readyHtml).not.toContain("+6 min");
   });
 
   it("transitions off loading for unexpected 500, 502, and 403 startup errors and supports retry", async () => {
@@ -643,12 +630,11 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
         <ConnectionPreview
           heroStage="ready"
           session={toController(store)}
-          onOpenSpecimen={() => {}}
-          onOpenMethodology={() => {}}
         />
       );
       expect(errorHtml).toContain(`Request failed (${status} ${code})`);
-      expect(errorHtml).toContain("Retry");
+      expect(errorHtml).toContain(message);
+      expect(errorHtml).toContain("Try again");
 
       await store.retryLastAction();
       expect(store.getSnapshot().hydrationStatus).toBe("empty");
@@ -687,12 +673,10 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
     expect(html).toContain("Request failed (502 BAD_GATEWAY)");
-    expect(html).toContain("Showing the last saved check for trip trip-kee");
+    expect(html).toContain("Upstream Lambda timeout");
   });
 
   it("scopes monitor deduplication strictly to the active trip instead of global duplicates", async () => {
@@ -791,16 +775,12 @@ describe("useTripSession lifecycle and recovery (Stage B)", () => {
       <ConnectionPreview
         heroStage="ready"
         session={toController(store)}
-        onOpenSpecimen={() => {}}
-        onOpenMethodology={() => {}}
       />
     );
 
-    expect(html).toContain("Past trip · trip-arc");
-    expect(html).toContain("Past trip (no longer checked)");
-    expect(html).toContain("Past trip");
-    expect(html).toContain("This trip has already passed");
-    expect(html).toContain("Start new demo trip");
+    expect(html).toContain("Completed");
+    expect(html).toContain("departure window has passed");
+    expect(html).toContain("Start Fresh Demo Trip");
   });
 });
 

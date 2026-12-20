@@ -6,7 +6,7 @@ import type { FeedProvider } from "../providers/feedProvider.js";
 import { LiveFeedProvider, type LiveDelayFetcher } from "../providers/liveFeedProvider.js";
 import { LocalNotificationAdapter } from "../providers/localNotificationAdapter.js";
 import type { NotificationAdapter } from "../providers/notificationAdapter.js";
-import { SimulatedFeedProvider } from "../providers/simulatedFeed.js";
+import { RailKitFeedProvider } from "../providers/railKitFeedProvider.js";
 import { SnsNotificationAdapter } from "../providers/snsNotificationAdapter.js";
 import { DynamoDbAlertRepository } from "../repositories/dynamoAlertRepository.js";
 import { DynamoDbTripRepository } from "../repositories/dynamoTripRepository.js";
@@ -26,7 +26,8 @@ export interface RuntimeContainerOptions {
 
 function resolveFeedProvider(
   env: NodeJS.ProcessEnv,
-  options: RuntimeContainerOptions
+  options: RuntimeContainerOptions,
+  clock: () => Date
 ): FeedProvider {
   const feedBackend = env.FEED_BACKEND?.trim().toLowerCase() ?? "simulated";
   if (feedBackend === "live") {
@@ -40,7 +41,7 @@ function resolveFeedProvider(
       ...(options.liveFeedLabel !== undefined ? { label: options.liveFeedLabel } : {})
     });
   }
-  return new SimulatedFeedProvider();
+  return new RailKitFeedProvider({ env, clock });
 }
 
 function isCloudModeRequired(env: NodeJS.ProcessEnv): boolean {
@@ -76,7 +77,7 @@ export function createRuntimeContainer(
     const localContainer = createBackendContainer(clock);
     const feedBackend = env.FEED_BACKEND?.trim().toLowerCase() ?? "simulated";
     if (feedBackend === "live") {
-      const feedProvider = resolveFeedProvider(env, options);
+      const feedProvider = resolveFeedProvider(env, options, clock);
       const tripService = new TripService({
         tripRepository: localContainer.tripRepository,
         alertRepository: localContainer.alertRepository,
@@ -137,7 +138,7 @@ export function createRuntimeContainer(
     notificationAdapter = new LocalNotificationAdapter();
   }
 
-  const feedProvider = resolveFeedProvider(env, options);
+  const feedProvider = resolveFeedProvider(env, options, clock);
   const alertEngine = new AlertEngine(alertRepository, notificationAdapter);
   const tripService = new TripService({
     tripRepository,

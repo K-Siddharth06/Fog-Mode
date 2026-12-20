@@ -134,6 +134,8 @@ export class TripService {
         tripId: params.tripId,
         leg1ServiceId: params.journey.leg1.serviceId,
         leg2ServiceId: params.journey.leg2.serviceId,
+        leg1Origin: params.journey.leg1.origin,
+        leg1Destination: params.journey.leg1.destination,
         ...(params.scenarioId !== undefined ? { scenarioId: params.scenarioId } : {}),
         fallbackDelayMin: params.fallbackDelayMin,
         now: params.now,
@@ -147,7 +149,7 @@ export class TripService {
           ? { preferPersistedState: params.preferPersistedState }
           : {})
       })
-    ).then((feedReading) => {
+    ).then(async (feedReading) => {
       const evaluation = evaluateConnectionRisk({
         journey: params.journey,
         currentDelayMin: feedReading.leg1DelayMin,
@@ -161,12 +163,34 @@ export class TripService {
         params.scenarioId
       );
 
-      const nextFeasibleService = findNextFeasibleService({
-        journey: params.journey,
-        predictedArrival1: evaluation.margins.predictedArrival1,
-        uncertaintyMin: evaluation.margins.uncertaintyMin,
-        timetable: effectiveTimetable
-      });
+      let nextFeasibleService = null;
+      if (
+        feedReading.dataSource.mode === "LIVE_RAILKIT" &&
+        typeof this.deps.feedProvider.getBackupServices === "function"
+      ) {
+        const liveBackups = await this.deps.feedProvider.getBackupServices({
+          origin: params.journey.leg2.origin,
+          destination: params.journey.leg2.destination,
+          leg2ScheduledTime: params.journey.leg2.scheduledTime
+        });
+        if (liveBackups.services.length > 0) {
+          nextFeasibleService = findNextFeasibleService({
+            journey: params.journey,
+            predictedArrival1: evaluation.margins.predictedArrival1,
+            uncertaintyMin: evaluation.margins.uncertaintyMin,
+            timetable: liveBackups.services
+          });
+        }
+      }
+
+      if (nextFeasibleService === null) {
+        nextFeasibleService = findNextFeasibleService({
+          journey: params.journey,
+          predictedArrival1: evaluation.margins.predictedArrival1,
+          uncertaintyMin: evaluation.margins.uncertaintyMin,
+          timetable: effectiveTimetable
+        });
+      }
 
       const assessment: EvaluateJourneyResponse = {
         state: evaluation.state,
@@ -215,7 +239,10 @@ export class TripService {
       recordedAt: nowIso
     };
 
-    if (isSimulatedFeedProvider(this.deps.feedProvider)) {
+    if (
+      assessment.dataSource.mode === "DEMO_SIMULATED" &&
+      isSimulatedFeedProvider(this.deps.feedProvider)
+    ) {
       this.deps.feedProvider.setTripSimulation(tripId, simulation);
     }
 
@@ -357,7 +384,9 @@ export class TripService {
   ): Promise<TripReevaluationOutcome> {
     const nowIso = new Date(resolveNowTimestamp(now)).toISOString();
 
+    const isSimulatedTrip = existing.assessment.dataSource.mode === "DEMO_SIMULATED";
     if (
+      isSimulatedTrip &&
       isSimulatedFeedProvider(this.deps.feedProvider) &&
       existing.simulation !== undefined
     ) {
@@ -371,7 +400,6 @@ export class TripService {
         this.deps.feedProvider.setTripSimulation(existing.tripId, existing.simulation);
       }
     }
-
     const { delayMin, assessment } = await this.evaluateWithFeed({
       tripId: existing.tripId,
       journey: existing.journey,
@@ -379,7 +407,7 @@ export class TripService {
       fallbackDelayMin: existing.currentDelayMin,
       now: nowIso,
       persistedLastUpdateAt: existing.assessment.dataSource.lastUpdateAt,
-      preferPersistedState: true,
+      ...(isSimulatedTrip ? { preferPersistedState: true } : {}),
       ...(lastUpdateAtOverride !== undefined ? { lastUpdateAtOverride } : {})
     });
 

@@ -19,5 +19,8 @@
     "test": "npm run test --workspaces --if-present",
     "i18n:check": "node scripts/check-i18n.mjs",
     "build": "npm run build -w @fog-mode/shared && npm run build -w @fog-mode/backend && npm run build -w @fog-mode/frontend"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
   }
 }

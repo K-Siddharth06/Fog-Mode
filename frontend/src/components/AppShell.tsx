@@ -9,7 +9,6 @@ import {
 import type { DataMode } from "@fog-mode/shared";
 import { useI18n } from "../i18n";
 import { getPrefersReducedMotion } from "../lib/motion";
-import { Button } from "./Button";
 import { FogModeLogo } from "./FogModeLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { WinterCursor } from "./WinterCursor";
@@ -23,7 +22,8 @@ export interface AppShellProps {
   readonly navItems: readonly NavItem[];
   readonly activeNavId: string;
   readonly onSelectNav: (id: string) => void;
-  readonly dataMode: DataMode;
+  readonly dataMode?: DataMode;
+  readonly onOpenDemoDrawer?: () => void;
   readonly children: ReactNode;
 }
 
@@ -31,7 +31,8 @@ export function AppShell({
   navItems,
   activeNavId,
   onSelectNav,
-  dataMode,
+  dataMode = "DEMO_SIMULATED",
+  onOpenDemoDrawer,
   children
 }: AppShellProps): React.JSX.Element {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -144,15 +145,6 @@ export function AppShell({
                 </div>
               </div>
 
-              <div className="fm-partner-lockup" aria-label={t("brand.partnerAria")}>
-                <img
-                  src="/branding/wemakedevs-logo.png"
-                  alt={t("brand.partnerAlt")}
-                  className="fm-partner-logo"
-                />
-                <span className="fm-partner-label">{t("brand.partnerLabel")}</span>
-              </div>
-
               <nav
                 id={navId}
                 className="fm-nav"
@@ -195,17 +187,20 @@ export function AppShell({
 
             <div className="fm-masthead-actions">
               <LanguageSwitcher />
-              <span className="fm-mode-tag tabular-nums" title={dataMode} data-mode={dataMode}>
-                {t("risk.state.NEUTRAL")}
-              </span>
-              <Button
-                variant="primary"
-                size="sm"
-                className="fm-header-cta"
-                onClick={() => handleNavClick("specimen")}
+              <button
+                type="button"
+                className="fm-demo-pill"
+                data-live={dataMode === "LIVE_RAILKIT" ? "true" : "false"}
+                onClick={onOpenDemoDrawer}
+                title={t("tabs.alerts")}
               >
-                {t("nav.designSpecimen")}
-              </Button>
+                <span className="fm-demo-pill__dot" aria-hidden="true" />
+                <span>
+                  {dataMode === "LIVE_RAILKIT"
+                    ? t("dataMode.LIVE")
+                    : t("risk.state.NEUTRAL")}
+                </span>
+              </button>
               <button
                 type="button"
                 className="fm-menu-toggle"
@@ -227,11 +222,11 @@ export function AppShell({
 
       <footer className="fm-footer">
         <div className="fm-footer-inner">
-          <span>
-            {t("brand.footerLine")}
-          </span>
+          <span>{t("brand.footerLine")}</span>
           <span className="tabular-nums" title={dataMode} data-mode={dataMode}>
-            {t("brand.footerDataMode", { mode: t("risk.state.NEUTRAL") })}
+            {dataMode === "LIVE_RAILKIT"
+              ? "Live data · RailKit running status"
+              : t("brand.footerDataMode", { mode: t("risk.state.NEUTRAL") })}
           </span>
         </div>
       </footer>

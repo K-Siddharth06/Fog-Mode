@@ -5,6 +5,7 @@ import type {
   HealthResponse,
   JourneyInput,
   MonitorRunResult,
+  RiskState,
   ScenarioPreset,
   ScenariosResponse,
   SimulateTripRequest,
@@ -14,7 +15,6 @@ import type {
   TripsListResponse
 } from "@fog-mode/shared";
 import type { ButtonFeedback } from "../components/Button";
-import { STATIC_PREVIEW_SAMPLE } from "../data/staticPreview";
 import {
   BackendApiError,
   checkBackendHealth,
@@ -31,6 +31,8 @@ import { createRelativeDemoJourney, isHistoricalJourney } from "../lib/journeyFo
 export const ACTIVE_TRIP_STORAGE_KEY = "fog-mode.activeTripId";
 const DEFAULT_SIM_NOW = "2026-12-17T06:25:00+05:30";
 const DEFAULT_SIM_LAST_UPDATE = "2026-12-17T06:01:00+05:30";
+const DEFAULT_SIM_DELAY_MIN = 3;
+const DEFAULT_TELEMETRY_AGE_MIN = 24;
 
 export type SessionHydrationStatus = "loading" | "ready" | "empty" | "offline" | "error";
 export type LowerSectionTab = "transfer" | "alerts";
@@ -257,8 +259,8 @@ export function createTripSessionStore(options?: {
     createError: null,
     activeTab: "transfer",
     selectedPresetId: "at-risk-stale",
-    delayInput: String(STATIC_PREVIEW_SAMPLE.journey.leg1.estimatedDelayMin),
-    feedAgeInput: String(STATIC_PREVIEW_SAMPLE.evaluation.margins.dataAgeMin)
+    delayInput: String(DEFAULT_SIM_DELAY_MIN),
+    feedAgeInput: String(DEFAULT_TELEMETRY_AGE_MIN)
   };
 
   const listeners = new Set<() => void>();
@@ -543,7 +545,7 @@ export function createTripSessionStore(options?: {
 
     try {
       let tripId = state.activeTripId;
-      let previousState = state.activeTrip?.assessment.state ?? STATIC_PREVIEW_SAMPLE.evaluation.state;
+      let previousState: RiskState = state.activeTrip?.assessment.state ?? "SAFE";
 
       if (!tripId) {
         const seed = createRelativeDemoJourney();
